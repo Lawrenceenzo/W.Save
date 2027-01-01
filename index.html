@@ -406,12 +406,6 @@
           <h3 class="font-display text-sm font-black text-lavender-900">Received Funds History</h3>
           <div id="bud-list" class="space-y-2"></div>
         </div>
-
-        <!-- Budget Monthly Summary (2027) -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
-          <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary (2027)</h3>
-          <div id="bud-monthly-summary-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
-        </div>
       </section>
 
       <!-- =============================================================== -->
@@ -530,38 +524,6 @@
           <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- Savings Donut Graph -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-sm font-black text-lavender-900">Savings Graph</h3>
-            <div class="flex items-center gap-1">
-              <button id="sav-graph-prev" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">‹</button>
-              <span id="sav-graph-period-label" class="text-[10px] font-extrabold text-lavender-700 min-w-[66px] text-center">Jan 2027</span>
-              <button id="sav-graph-next" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">›</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-4 gap-1 bg-lavender-100/80 p-1 rounded-2xl">
-            <button type="button" data-sav-tf="daily" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Daily</button>
-            <button type="button" data-sav-tf="weekly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Weekly</button>
-            <button type="button" data-sav-tf="monthly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition">Monthly</button>
-            <button type="button" data-sav-tf="yearly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Yearly</button>
-          </div>
-
-          <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
-            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
-              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
-              <g id="sav-donut-arcs-group"></g>
-            </svg>
-            <div id="sav-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-              <span class="text-[9px] font-bold uppercase text-lavender-500">Net</span>
-              <span id="sav-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[96px]">₱0.00</span>
-            </div>
-          </div>
-          <div id="sav-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
-        </div>
-
         <!-- Savings 2027 Monthly Summary -->
         <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
           <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary (2027)</h3>
@@ -655,38 +617,6 @@
         <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
           <h3 class="font-display text-sm font-black text-lavender-900">Items Logged This Day</h3>
           <div id="exp-list" class="space-y-2"></div>
-        </div>
-
-        <!-- Expenses Donut Graph -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-sm font-black text-lavender-900">Expenses Graph</h3>
-            <div class="flex items-center gap-1">
-              <button id="exp-graph-prev" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">‹</button>
-              <span id="exp-graph-period-label" class="text-[10px] font-extrabold text-lavender-700 min-w-[66px] text-center">Jan 2027</span>
-              <button id="exp-graph-next" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">›</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-4 gap-1 bg-lavender-100/80 p-1 rounded-2xl">
-            <button type="button" data-exp-tf="daily" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Daily</button>
-            <button type="button" data-exp-tf="weekly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Weekly</button>
-            <button type="button" data-exp-tf="monthly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition">Monthly</button>
-            <button type="button" data-exp-tf="yearly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Yearly</button>
-          </div>
-
-          <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
-            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
-              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
-              <g id="exp-donut-arcs-group"></g>
-            </svg>
-            <div id="exp-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-              <span class="text-[9px] font-bold uppercase text-lavender-500">Total</span>
-              <span id="exp-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[96px]">₱0.00</span>
-            </div>
-          </div>
-          <div id="exp-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
         </div>
 
         <!-- Expenses 2027 Monthly Summary -->
@@ -1448,21 +1378,6 @@
           listEl.appendChild(row);
         });
       }
-
-      const msWrap = document.getElementById('bud-monthly-summary-list');
-      msWrap.innerHTML = '';
-      SHORT_MONTHS.forEach((m, idx) => {
-        const { budget, expenses } = getMonthTotals(idx);
-        const rem = budget - expenses;
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-lavender-50 text-[11px] font-bold';
-        row.innerHTML = `
-          <span class="text-lavender-900 w-10">${m}</span>
-          <span class="text-lavender-700">In: ${formatPeso(budget)}</span>
-          <span class="${rem < 0 ? 'text-rose-500' : 'text-lavender-600'}">Left: ${formatPeso(rem)}</span>
-        `;
-        msWrap.appendChild(row);
-      });
     }
 
     // =========================================================================
@@ -1644,32 +1559,9 @@
       });
     }
 
-    function renderSavingsGraph() {
-      const { keys, prefix, label } = getDateKeysInPeriod(savGraphTF, savGraphAnchorDate);
-      document.getElementById('sav-graph-period-label').textContent = label;
-      let saved = 0, deducted = 0;
-      Object.keys(savingsData).forEach(k => {
-        const match = keys ? keys.includes(k) : k.startsWith(prefix);
-        if (!match) return;
-        (savingsData[k] || []).forEach(e => {
-          if (e.type === 'deduct') deducted += Number(e.amount || 0);
-          else saved += Number(e.amount || 0);
-        });
-      });
-      const net = saved - deducted;
-      document.getElementById('sav-donut-center').textContent = formatPeso(net);
-      const segments = [];
-      if (saved > 0) segments.push({ id: 'saved', label: 'Saved', icon: '🐷', color: '#9D6EEB', amount: saved });
-      if (deducted > 0) segments.push({ id: 'ded', label: 'Deducted', icon: '🛍️', color: '#F472B6', amount: deducted });
-      drawDonutChart({
-        arcsGroupId: 'sav-donut-arcs-group',
-        iconsLayerId: 'sav-donut-floating-icons',
-        legendId: 'sav-donut-legend',
-        segments,
-        total: saved + deducted,
-      });
-
+    function renderSavingsMonthlySummary() {
       const msWrap = document.getElementById('sav-monthly-summary-list');
+      if (!msWrap) return;
       msWrap.innerHTML = '';
       SHORT_MONTHS.forEach((m, idx) => {
         const { savingsNet } = getMonthTotals(idx);
@@ -1789,36 +1681,12 @@
         });
       }
 
-      renderExpensesGraph();
+      renderExpensesMonthlySummary();
     }
 
-    function renderExpensesGraph() {
-      const { keys, prefix, label } = getDateKeysInPeriod(expGraphTF, expGraphAnchorDate);
-      document.getElementById('exp-graph-period-label').textContent = label;
-      const totals = {};
-      let grand = 0;
-      Object.keys(expensesData).forEach(k => {
-        const match = keys ? keys.includes(k) : k.startsWith(prefix);
-        if (!match) return;
-        (expensesData[k] || []).forEach(e => {
-          totals[e.category] = (totals[e.category] || 0) + Number(e.amount || 0);
-          grand += Number(e.amount || 0);
-        });
-      });
-
-      document.getElementById('exp-donut-center').textContent = formatPeso(grand);
-      const segments = CATEGORY_OPTIONS
-        .filter(c => totals[c.id] > 0)
-        .map(c => ({ id: c.id, label: c.label, icon: c.icon, color: c.color, amount: totals[c.id] }));
-      drawDonutChart({
-        arcsGroupId: 'exp-donut-arcs-group',
-        iconsLayerId: 'exp-donut-floating-icons',
-        legendId: 'exp-donut-legend',
-        segments,
-        total: grand,
-      });
-
+    function renderExpensesMonthlySummary() {
       const msWrap = document.getElementById('exp-monthly-summary-list');
+      if (!msWrap) return;
       msWrap.innerHTML = '';
       SHORT_MONTHS.forEach((m, idx) => {
         const { expenses } = getMonthTotals(idx);
@@ -1934,7 +1802,7 @@
       renderSavingsTotals();
       renderMonthPills();
       renderCalendar();
-      renderSavingsGraph();
+      renderSavingsMonthlySummary();
       renderExpenses();
     }
 
@@ -2227,36 +2095,6 @@
         renderAll();
         showToast(`Logged ${formatPeso(amt)} 💸`);
       });
-
-      // Savings graph timeframe & arrows
-      document.querySelectorAll('.sav-tf-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          savGraphTF = btn.dataset.savTf;
-          document.querySelectorAll('.sav-tf-btn').forEach(b => {
-            b.className = b === btn
-              ? 'sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition'
-              : 'sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition';
-          });
-          renderSavingsGraph();
-        });
-      });
-      document.getElementById('sav-graph-prev').addEventListener('click', () => { savGraphAnchorDate = shiftAnchor(savGraphTF, savGraphAnchorDate, -1); renderSavingsGraph(); });
-      document.getElementById('sav-graph-next').addEventListener('click', () => { savGraphAnchorDate = shiftAnchor(savGraphTF, savGraphAnchorDate, 1); renderSavingsGraph(); });
-
-      // Expenses graph timeframe & arrows
-      document.querySelectorAll('.exp-tf-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          expGraphTF = btn.dataset.expTf;
-          document.querySelectorAll('.exp-tf-btn').forEach(b => {
-            b.className = b === btn
-              ? 'exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition'
-              : 'exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition';
-          });
-          renderExpensesGraph();
-        });
-      });
-      document.getElementById('exp-graph-prev').addEventListener('click', () => { expGraphAnchorDate = shiftAnchor(expGraphTF, expGraphAnchorDate, -1); renderExpensesGraph(); });
-      document.getElementById('exp-graph-next').addEventListener('click', () => { expGraphAnchorDate = shiftAnchor(expGraphTF, expGraphAnchorDate, 1); renderExpensesGraph(); });
 
       // Open welcome setup only on first visit (when not on the auth page)
       const offlineAllowed = localStorage.getItem('wsave_offline_ok') === '1';
