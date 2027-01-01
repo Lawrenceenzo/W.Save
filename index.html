@@ -24,6 +24,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client SDK (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -719,108 +721,169 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODAL 1: WELCOME SETUP / PROFILE                                    -->
+  <!-- MODAL 1: WELCOME SETUP / PROFILE, NOTIFICATIONS & CLOUD SYNC        -->
   <!-- =================================================================== -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="sheet-up bg-[#FAF7FF] w-full max-w-[390px] max-h-[90vh] rounded-[30px] shadow-2xl border border-lavender-200 overflow-hidden flex flex-col">
-      <!-- Header Banner -->
-      <div class="bg-pastel-hero p-5 text-white relative">
-        <button id="close-setup-btn" type="button" class="hidden absolute top-4 right-4 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
-        <span class="text-2xl">🐷💜</span>
-        <h2 class="font-display text-xl font-black mt-1">Welcome to Financial Tracker</h2>
-        <p class="text-[11px] font-semibold text-white/85">Personalize your pastel 2027 money tracker.</p>
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sheet-up bg-[#FAF7FF] w-full max-w-[380px] max-h-[90vh] rounded-[30px] shadow-2xl border border-lavender-200 flex flex-col overflow-hidden">
+      <div class="bg-pastel-hero p-5 text-white relative shrink-0">
+        <button id="close-setup-btn" type="button" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
+        <span class="text-2xl">💜🐷</span>
+        <h2 class="font-display text-lg font-black mt-1">Profile & Preferences</h2>
+        <p class="text-[11px] font-semibold text-white/85">Personalize your 2027 tracker, reminders, and cloud sync.</p>
       </div>
 
-      <!-- Scrollable Body -->
-      <form id="setup-form" class="p-4 space-y-4 overflow-y-auto no-scrollbar">
-        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
-          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Your Name</label>
-          <input id="setup-name" type="text" maxlength="24" placeholder="e.g., Wendy" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-lavender-50 border border-lavender-200 text-sm font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
-        </div>
+      <div class="p-4 space-y-4 overflow-y-auto no-scrollbar">
+        <form id="setup-form" class="space-y-3.5">
+          <div>
+            <label for="setup-name" class="block text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1">Your Name</label>
+            <input id="setup-name" type="text" maxlength="24" required placeholder="e.g., Wendy"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
-          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Currency</label>
-          <div id="setup-currency-grid" class="grid grid-cols-3 gap-1.5"></div>
-        </div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Currency</p>
+            <div id="setup-currency-grid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
-          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Language</label>
-          <div id="setup-language-grid" class="grid grid-cols-3 gap-1.5"></div>
-        </div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Language Vibe</p>
+            <div id="setup-language-grid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
-          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Transportation You Use</label>
-          <div id="setup-transport-grid" class="flex flex-wrap gap-1.5"></div>
-        </div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Usual Rides</p>
+            <div id="setup-transport-grid" class="flex flex-wrap gap-1.5"></div>
+          </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
-          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Spending Categories</label>
-          <div id="setup-category-grid" class="flex flex-wrap gap-1.5"></div>
-        </div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Spending Categories</p>
+            <div id="setup-category-grid" class="flex flex-wrap gap-1.5"></div>
+          </div>
 
-        <button type="submit"
-          class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
-          Save & Start Financial Tracker ✨
-        </button>
+          <button type="submit"
+            class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-xs shadow-soft active:scale-[0.98] transition">
+            Save Profile ✨
+          </button>
+        </form>
 
-        <!-- Data Backup (Export / Import JSON) -->
-        <div class="pt-2 border-t border-lavender-200/70 space-y-2">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600 text-center">Data Backup (Offline Safe)</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="export-data-btn" type="button"
-              class="py-2 rounded-xl bg-lavender-100 text-lavender-800 text-[11px] font-extrabold hover:bg-lavender-200 active:scale-95 transition">
-              ⬇ Export Backup
-            </button>
-            <label class="py-2 rounded-xl bg-blush-50 border border-blush-200 text-blush-500 text-[11px] font-extrabold text-center cursor-pointer hover:bg-blush-100 active:scale-95 transition">
-              ⬆ Import Backup
-              <input id="import-data-input" type="file" accept="application/json" class="hidden" />
+        <!-- Daily Reminder & Notifications -->
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-lavender-900">Daily Reminder 🔔</p>
+              <p id="notif-status-text" class="text-[10px] font-bold text-lavender-500">Off • Tap toggle to enable</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="notif-enabled-toggle" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-6 bg-lavender-200 peer-focus:outline-none rounded-full peer peer-checked:bg-lavender-500 transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
             </label>
           </div>
+          <div class="flex items-center gap-2">
+            <input id="notif-time-input" type="time" value="20:00"
+              class="flex-1 px-3 py-1.5 rounded-xl bg-lavender-50 border border-lavender-200 text-xs font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            <button id="notif-test-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-lavender-100 text-lavender-800 text-[11px] font-extrabold hover:bg-lavender-200 transition">
+              Test 🔔
+            </button>
+          </div>
         </div>
-      </form>
+
+        <!-- Supabase Cloud Sync -->
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2.5">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Cloud Sync (Supabase)</p>
+            <p id="cloud-status-title" class="text-xs font-extrabold text-lavender-900 mt-0.5 truncate">Not signed in (Local mode)</p>
+            <p id="cloud-status-sub" class="text-[10px] font-bold text-lavender-500">Sign in to sync across Android & iPhone</p>
+          </div>
+          <button id="open-auth-btn" type="button"
+            class="w-full py-2 rounded-xl bg-lavender-500 text-white text-xs font-extrabold shadow-sm hover:bg-lavender-600 transition">
+            Sign In / Create Account ☁️
+          </button>
+          <div id="cloud-signedin-actions" class="hidden grid grid-cols-2 gap-2">
+            <button id="cloud-sync-btn" type="button"
+              class="py-2 rounded-xl bg-lavender-100 text-lavender-800 text-xs font-extrabold hover:bg-lavender-200 transition">
+              Sync Now ☁️
+            </button>
+            <button id="cloud-signout-btn" type="button"
+              class="py-2 rounded-xl bg-rose-50 text-rose-500 text-xs font-extrabold hover:bg-rose-100 transition">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODAL 2: SAVINGS DAY MODAL (Add Saving + / Deduct -)                -->
+  <!-- MODAL 2: SAVINGS DAY MODAL (Save / Deduct for Today)                -->
   <!-- =================================================================== -->
-  <div id="day-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/40 backdrop-blur-sm flex items-end justify-center p-3">
-    <div class="sheet-up bg-white w-full max-w-[410px] rounded-[28px] p-5 shadow-2xl border border-lavender-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <p id="modal-date-label" class="font-display text-base font-black text-lavender-900">Jan 1, 2027</p>
-          <p id="modal-lock-note" class="text-[10px] font-bold text-lavender-500">Tap to add or deduct savings</p>
-        </div>
-        <button id="close-day-modal" type="button" class="w-8 h-8 rounded-full bg-lavender-100 text-lavender-700 font-bold text-sm">✕</button>
+  <div id="day-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sheet-up bg-[#FAF7FF] w-full max-w-[370px] rounded-[30px] shadow-2xl border border-lavender-200 overflow-hidden">
+      <div class="bg-pastel-hero p-4 text-white relative">
+        <button id="close-day-modal" type="button" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-white/80">Piggy Bank Entry</p>
+        <h2 id="modal-date-label" class="font-display text-lg font-black mt-0.5">Fri, Jan 1, 2027</h2>
+        <p id="modal-lock-note" class="text-[10px] font-semibold text-white/85 mt-0.5">Today is open — save or deduct any amount!</p>
       </div>
-
-      <!-- Mode Toggle -->
-      <div id="modal-form-wrap" class="space-y-3">
-        <div class="grid grid-cols-2 gap-1.5 bg-lavender-100 p-1 rounded-2xl">
-          <button id="mode-save-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-white text-lavender-800 shadow-sm transition">+ Add Saving</button>
-          <button id="mode-deduct-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold text-lavender-600 transition">- Deduct / Buy</button>
-        </div>
-
-        <form id="saving-form" class="space-y-2.5">
-          <div class="relative">
-            <span class="currency-sym absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-black text-lavender-500">₱</span>
-            <input id="saving-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required
-              class="w-full pl-9 pr-4 py-3 rounded-2xl bg-lavender-50 border border-lavender-200 font-display font-extrabold text-base text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+      <div class="p-4 space-y-3">
+        <div id="modal-form-wrap" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-1 bg-lavender-100 p-1 rounded-2xl">
+            <button id="mode-save-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-white text-lavender-800 shadow-sm transition">Save</button>
+            <button id="mode-deduct-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold text-lavender-600 transition">Deduct</button>
           </div>
-          <input id="saving-note-input" type="text" maxlength="40" placeholder="Optional note (e.g., Extra coin, milk tea)"
-            class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-semibold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
-          <button id="saving-submit-btn" type="submit"
-            class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 to-lavender-600 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
-            Save to Piggy Bank 🐷
+          <form id="saving-form" class="space-y-2.5">
+            <div class="relative">
+              <span class="currency-sym absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-black text-lavender-500">₱</span>
+              <input id="saving-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required
+                class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border border-lavender-200 text-lavender-900 font-display font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            </div>
+            <input id="saving-note-input" type="text" maxlength="40" placeholder="Note (optional, e.g., Baon leftover)"
+              class="w-full px-4 py-2 rounded-2xl bg-white border border-lavender-200 text-xs font-semibold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            <button id="saving-submit-btn" type="submit"
+              class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 to-lavender-600 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
+              Save to Piggy Bank 🐷
+            </button>
+          </form>
+        </div>
+        <div class="pt-2 border-t border-lavender-200/70 space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Entries This Day</p>
+          <div id="modal-entries-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 3: SUPABASE SIGN IN / SIGN UP                                 -->
+  <!-- =================================================================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sheet-up bg-[#FAF7FF] w-full max-w-[370px] rounded-[30px] shadow-2xl border border-lavender-200 overflow-hidden">
+      <div class="bg-pastel-hero p-5 text-white relative">
+        <button id="close-auth-btn" type="button" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
+        <span class="text-2xl">☁️🐷</span>
+        <h2 id="auth-modal-title" class="font-display text-lg font-black mt-1">Sign In to Cloud Sync</h2>
+        <p class="text-[11px] font-semibold text-white/85">Keep your 2027 savings safe on every device.</p>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-1 bg-lavender-100 p-1 rounded-2xl">
+          <button id="auth-tab-signin" type="button" class="py-1.5 rounded-xl bg-white text-lavender-800 text-xs font-extrabold shadow-sm transition">Sign In</button>
+          <button id="auth-tab-signup" type="button" class="py-1.5 rounded-xl text-lavender-600 text-xs font-extrabold transition">Create Account</button>
+        </div>
+        <form id="auth-form" class="space-y-2.5">
+          <input id="auth-email" type="email" required placeholder="Email address"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="Password (min. 6 characters)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          <p id="auth-feedback" class="hidden text-[10px] font-bold text-lavender-700 bg-lavender-100 rounded-xl px-3 py-2"></p>
+          <button id="auth-submit-btn" type="submit"
+            class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-xs shadow-soft active:scale-[0.98] transition">
+            Sign In
           </button>
         </form>
-      </div>
-
-      <!-- Existing Entries for Selected Day -->
-      <div class="space-y-2">
-        <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Entries on this day</p>
-        <div id="modal-entries-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+        <button id="auth-continue-offline" type="button"
+          class="w-full py-2 rounded-xl text-[10px] font-extrabold text-lavender-500 hover:bg-lavender-100 transition">
+          Continue Offline (Local Only)
+        </button>
       </div>
     </div>
   </div>
@@ -830,6 +893,15 @@
 
   <script>
     // =========================================================================
+    // SUPABASE CONFIGURATION (Cloud Auth & Database)
+    // =========================================================================
+    const SUPABASE_URL = 'https://cyzuzijlsnlzgzcxnrnu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Tx2G5Xb2UJLZLWBa8aPGBw_h_kL_Zmb';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    let currentUser = null;
+    let authMode = 'signin';
+
+    // =========================================================================
     // CONSTANTS & STATE
     // =========================================================================
     const STORAGE_KEYS = {
@@ -837,6 +909,7 @@
       budget: 'wsave_budget_v1',
       savings: 'wsave_savings_v1',
       expenses: 'wsave_expenses_v1',
+      reminders: 'wsave_reminders_v1',
     };
 
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -889,7 +962,7 @@
     let budgetData = [];
     let savingsData = {};
     let expensesData = {};
-
+    let reminderSettings = { enabled: false, time: '20:00', lastNotifiedDate: '' };
     let currentTab = 'home';
     let currentMonth = 0;
     let homeSummaryMonth = 0;
@@ -969,6 +1042,7 @@
         localStorage.setItem(STORAGE_KEYS.budget, JSON.stringify(budgetData));
         localStorage.setItem(STORAGE_KEYS.savings, JSON.stringify(savingsData));
         localStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(expensesData));
+        localStorage.setItem(STORAGE_KEYS.reminders, JSON.stringify(reminderSettings));
       } catch (e) {
         console.warn('Storage save failed', e);
       }
@@ -984,8 +1058,65 @@
         if (s && typeof s === 'object') savingsData = s;
         const e = JSON.parse(localStorage.getItem(STORAGE_KEYS.expenses));
         if (e && typeof e === 'object') expensesData = e;
+        const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.reminders));
+        if (r && typeof r === 'object') reminderSettings = { ...reminderSettings, ...r };
       } catch (err) {
         console.warn('Storage load failed', err);
+      }
+    }
+
+    // =========================================================================
+    // DAILY REMINDER & NOTIFICATIONS
+    // =========================================================================
+    function updateNotifStatusUI() {
+      const toggle = document.getElementById('notif-enabled-toggle');
+      const timeInput = document.getElementById('notif-time-input');
+      const statusEl = document.getElementById('notif-status-text');
+      if (!toggle || !timeInput || !statusEl) return;
+      toggle.checked = !!reminderSettings.enabled;
+      timeInput.value = reminderSettings.time || '20:00';
+      if (!reminderSettings.enabled) {
+        statusEl.textContent = 'Off • Tap toggle to enable';
+      } else if (!('Notification' in window)) {
+        statusEl.textContent = 'In-app toast reminder active';
+      } else if (Notification.permission === 'granted') {
+        statusEl.textContent = `On • Daily at ${reminderSettings.time}`;
+      } else if (Notification.permission === 'denied') {
+        statusEl.textContent = 'Browser blocked • Using in-app reminder';
+      } else {
+        statusEl.textContent = 'Tap Test to allow pop-up notifications';
+      }
+    }
+
+    function triggerNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, {
+            body,
+            icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%239D6EEB'/%3E%3Ctext x='60' y='78' font-size='64' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E",
+          });
+          return;
+        } catch (err) {
+          console.warn('Notification error', err);
+        }
+      }
+      showToast(`${title}: ${body}`);
+    }
+
+    function checkDailyReminder() {
+      if (!reminderSettings.enabled) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${hh}:${mm}`;
+      const todayStr = now.toISOString().slice(0, 10);
+      if (currentHHMM === reminderSettings.time && reminderSettings.lastNotifiedDate !== todayStr) {
+        reminderSettings.lastNotifiedDate = todayStr;
+        saveAll();
+        triggerNotification(
+          'Financial Tracker 🐷',
+          `Hi ${profile.name || 'there'}! Don't forget to log today's savings & expenses 💜`
+        );
       }
     }
 
@@ -1043,12 +1174,6 @@
       };
     }
 
-    function hasAnyRealData() {
-      return budgetData.length > 0 ||
-        Object.values(savingsData).some(a => a && a.length > 0) ||
-        Object.values(expensesData).some(a => a && a.length > 0);
-    }
-
     // =========================================================================
     // REUSABLE DONUT CHART WITH FLOATING CATEGORY ICONS
     // =========================================================================
@@ -1085,7 +1210,6 @@
         circle.setAttribute('stroke-dashoffset', String(-offsetPct * circumference));
         arcsGroup.appendChild(circle);
 
-        // Floating icon positioned along slice midpoint
         if (pct >= 0.05) {
           const midAngle = (offsetPct + pct / 2) * 2 * Math.PI - Math.PI / 2;
           const xPct = 50 + Math.cos(midAngle) * 34;
@@ -1107,7 +1231,6 @@
       });
     }
 
-    // Filter date keys for daily/weekly/monthly/yearly
     function getDateKeysInPeriod(tf, anchorKey) {
       const dt = parseDateKey(anchorKey);
       if (tf === 'daily') return { keys: [anchorKey], label: SHORT_MONTHS[dt.getMonth()] + ' ' + dt.getDate() };
@@ -1116,7 +1239,6 @@
         return { prefix, label: `${SHORT_MONTHS[dt.getMonth()]} 2027` };
       }
       if (tf === 'yearly') return { prefix: '2027-', label: 'Full 2027' };
-      // weekly
       const start = new Date(dt);
       start.setDate(dt.getDate() - dt.getDay());
       const keys = [];
@@ -1249,7 +1371,6 @@
       document.getElementById('bud-chart-spent-lbl').textContent = formatPeso(totalSpent);
       document.getElementById('bud-chart-rem-lbl').textContent = formatPeso(remaining);
 
-      // Breakdown by source
       const breakdownEl = document.getElementById('bud-source-breakdown');
       breakdownEl.innerHTML = '';
       BUDGET_SOURCES.forEach(src => {
@@ -1260,7 +1381,6 @@
         breakdownEl.appendChild(card);
       });
 
-      // History list
       const listEl = document.getElementById('bud-list');
       listEl.innerHTML = '';
       if (budgetData.length === 0) {
@@ -1294,7 +1414,6 @@
         });
       }
 
-      // Monthly summary
       const msWrap = document.getElementById('bud-monthly-summary-list');
       msWrap.innerHTML = '';
       SHORT_MONTHS.forEach((m, idx) => {
@@ -1342,7 +1461,6 @@
         ? 'text-[10px] font-extrabold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full'
         : 'text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full';
 
-      // Zero-pressure curved fill & growth
       const ratio = visualNet <= 0 ? 0 : Math.min(1, Math.log10(visualNet + 1) / Math.log10(10001));
       const fillY = 82 - ratio * 56;
       document.getElementById('piggy-fill-level').style.transform = `translateY(${fillY.toFixed(1)}px)`;
@@ -1546,7 +1664,6 @@
       document.getElementById('exp-note-input').disabled = !isToday;
       document.getElementById('exp-submit-btn').disabled = !isToday;
 
-      // Category chips
       const catWrap = document.getElementById('exp-category-chips');
       catWrap.innerHTML = '';
       const activeCats = CATEGORY_OPTIONS.filter(c => profile.categories.includes(c.id) || c.id === 'others');
@@ -1693,6 +1810,7 @@
       document.getElementById('setup-name').value = profile.name || '';
       document.getElementById('close-setup-btn').classList.toggle('hidden', !allowClose);
       renderSetupSelectors();
+      updateNotifStatusUI();
       document.getElementById('setup-modal').classList.remove('hidden');
     }
 
@@ -1809,39 +1927,82 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
       });
 
+      // Home Monthly Summary arrows
+      document.getElementById('home-ms-prev').addEventListener('click', () => {
+        if (homeSummaryMonth > 0) {
+          homeSummaryMonth--;
+          renderHomeMonthlySummary();
+        }
+      });
+      document.getElementById('home-ms-next').addEventListener('click', () => {
+        if (homeSummaryMonth < 11) {
+          homeSummaryMonth++;
+          renderHomeMonthlySummary();
+        }
+      });
+
       // Profile / Setup
       document.getElementById('open-profile-btn').addEventListener('click', () => openSetupModal(true));
       document.getElementById('close-setup-btn').addEventListener('click', () => document.getElementById('setup-modal').classList.add('hidden'));
       document.getElementById('setup-form').addEventListener('submit', e => {
         e.preventDefault();
-        const nm = document.getElementById('setup-name').value.trim();
-        if (!nm) return;
-        profile = {
-          name: nm,
-          currency: draftCurrency,
-          language: draftLanguage,
-          transports: draftTransports.length ? draftTransports : ['jeepney'],
-          categories: draftCategories.length ? draftCategories : ['food', 'others'],
-        };
+        const name = document.getElementById('setup-name').value.trim();
+        if (!name) { showToast('Please enter your name'); return; }
+        profile.name = name;
+        profile.currency = draftCurrency;
+        profile.language = draftLanguage;
+        profile.transports = draftTransports.length ? draftTransports : ['jeepney'];
+        profile.categories = draftCategories.length ? draftCategories : ['food', 'others'];
         saveAll();
         document.getElementById('setup-modal').classList.add('hidden');
         renderAll();
-        showToast(`Welcome, ${profile.name}! 💜`);
+        showToast(`Welcome, ${name}! 💜`);
       });
 
-      // Home sample data & monthly summary arrows
-      // Home monthly summary arrows
-      document.getElementById('home-ms-prev').addEventListener('click', () => { if (homeSummaryMonth > 0) { homeSummaryMonth--; renderHomeMonthlySummary(); } });
-      document.getElementById('home-ms-next').addEventListener('click', () => { if (homeSummaryMonth < 11) { homeSummaryMonth++; renderHomeMonthlySummary(); } });
+      // Notification reminder controls
+      document.getElementById('notif-enabled-toggle').addEventListener('change', async e => {
+        reminderSettings.enabled = e.target.checked;
+        if (reminderSettings.enabled && 'Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (err) {}
+        }
+        saveAll();
+        updateNotifStatusUI();
+        showToast(reminderSettings.enabled ? 'Daily reminder turned on 🔔' : 'Daily reminder turned off');
+      });
+      document.getElementById('notif-time-input').addEventListener('change', e => {
+        reminderSettings.time = e.target.value || '20:00';
+        reminderSettings.lastNotifiedDate = '';
+        saveAll();
+        updateNotifStatusUI();
+      });
+      document.getElementById('notif-test-btn').addEventListener('click', async () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (err) {}
+        }
+        updateNotifStatusUI();
+        triggerNotification(
+          'Financial Tracker 🐷',
+          `Reminder works! Time to log today's savings & expenses 💜`
+        );
+      });
+      updateNotifStatusUI();
+      setInterval(checkDailyReminder, 30000);
 
-      // Budget form
+      // Budget form submit
       document.getElementById('budget-form').addEventListener('submit', e => {
         e.preventDefault();
         const amt = Math.round(parseFloat(document.getElementById('bud-amount-input').value) * 100) / 100;
         const note = document.getElementById('bud-note-input').value.trim();
         if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
-        budgetData.push({ id: `b_${Date.now()}`, source: selectedBudgetSource, amount: amt, note, dateKey: getTodayKey() });
+        budgetData.push({
+          id: `b_${Date.now()}`,
+          source: selectedBudgetSource,
+          amount: amt,
+          note,
+          dateKey: getTodayKey(),
+        });
         saveAll();
+        pushBudgetToCloud(budgetData[budgetData.length - 1]);
         document.getElementById('bud-amount-input').value = '';
         document.getElementById('bud-note-input').value = '';
         renderAll();
@@ -1867,12 +2028,13 @@
           return;
         }
         if (!savingsData[selectedModalDate]) savingsData[selectedModalDate] = [];
-        savingsData[selectedModalDate].push({ id: `s_${Date.now()}`, type: modalMode, amount: amt, note });
+        const newSaving = { id: `s_${Date.now()}`, type: modalMode, amount: amt, note };
+        savingsData[selectedModalDate].push(newSaving);
         saveAll();
+        pushSavingToCloud(selectedModalDate, newSaving);
         document.getElementById('saving-amount-input').value = '';
         document.getElementById('saving-note-input').value = '';
 
-        // Trigger cute piggy bounce & coin drop when saving
         if (modalMode === 'save') {
           const svg = document.getElementById('piggy-svg');
           const coin = document.getElementById('coin-drop-fx');
@@ -1901,14 +2063,16 @@
         if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
         if (!note) { showToast('Please label what you spent on'); return; }
         if (!expensesData[selectedExpenseDate]) expensesData[selectedExpenseDate] = [];
-        expensesData[selectedExpenseDate].push({
+        const newExpense = {
           id: `e_${Date.now()}`,
           category: selectedExpCategory,
           transportType: selectedExpCategory === 'transport' ? selectedExpTransport : null,
           amount: amt,
           note,
-        });
+        };
+        expensesData[selectedExpenseDate].push(newExpense);
         saveAll();
+        pushExpenseToCloud(selectedExpenseDate, newExpense);
         document.getElementById('exp-amount-input').value = '';
         document.getElementById('exp-note-input').value = '';
         renderAll();
@@ -1948,103 +2112,224 @@
       // Open welcome setup only on first visit
       if (!profile.name) openSetupModal(false);
 
-      // Generate a real 180x180 PNG apple-touch-icon so iOS Safari shows the piggy instead of "W"
-      try {
-        const iconCanvas = document.createElement('canvas');
-        iconCanvas.width = 180;
-        iconCanvas.height = 180;
-        const ctx = iconCanvas.getContext('2d');
-        ctx.fillStyle = '#9D6EEB';
-        ctx.fillRect(0, 0, 180, 180);
-        ctx.font = '104px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🐷', 90, 96);
-        const appleIcon = document.getElementById('apple-touch-icon-link');
-        if (appleIcon) appleIcon.href = iconCanvas.toDataURL('image/png');
-      } catch (err) {
-        console.warn('Apple touch icon generation skipped', err);
+      // =====================================================================
+      // SUPABASE CLOUD SYNC HELPERS & AUTH LISTENERS
+      // =====================================================================
+      function updateCloudUI() {
+        const title = document.getElementById('cloud-status-title');
+        const sub = document.getElementById('cloud-status-sub');
+        const signInBtn = document.getElementById('open-auth-btn');
+        const actions = document.getElementById('cloud-signedin-actions');
+        if (!title || !sub || !signInBtn || !actions) return;
+        if (currentUser) {
+          title.textContent = currentUser.email || 'Signed in';
+          sub.textContent = '☁️ Cloud sync active';
+          signInBtn.classList.add('hidden');
+          actions.classList.remove('hidden');
+        } else {
+          title.textContent = 'Not signed in (Local mode)';
+          sub.textContent = 'Sign in to sync across Android & iPhone';
+          signInBtn.classList.remove('hidden');
+          actions.classList.add('hidden');
+        }
       }
 
-      // Register dynamic PWA manifest so Chrome on Android can install Financial Tracker
-      try {
-        const manifest = {
-          name: 'Financial Tracker — 2027',
-          short_name: 'Financial Tracker',
-          description: 'Cute pastel purple 2027 budget, savings & expense tracker.',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#FAF7FF',
-          theme_color: '#9D6EEB',
-          icons: [
-            {
-              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%239D6EEB'/%3E%3Ctext x='96' y='128' font-size='104' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E",
-              sizes: '192x192',
-              type: 'image/svg+xml',
-              purpose: 'any maskable',
-            },
-          ],
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const link = document.getElementById('pwa-manifest-link');
-        if (link) link.href = URL.createObjectURL(blob);
-      } catch (err) {
-        console.warn('Manifest setup skipped', err);
-      }
-
-      // Export Backup (.json)
-      document.getElementById('export-data-btn').addEventListener('click', () => {
+      async function pushProfileToCloud() {
+        if (!sb || !currentUser) return;
         try {
-          const backup = {
-            app: 'Financial Tracker',
-            exportedAt: new Date().toISOString(),
-            profile,
-            budgetData,
-            savingsData,
-            expensesData,
-          };
-          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `financial-tracker-backup-${getTodayKey()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          showToast('Backup exported! 💜');
+          await sb.from('profiles').upsert({
+            id: currentUser.id,
+            name: profile.name || '',
+            currency: profile.currency || 'PHP',
+            language: profile.language || 'Taglish',
+            transports: profile.transports || ['jeepney'],
+            categories: profile.categories || ['food', 'others'],
+            reminder_settings: reminderSettings,
+            updated_at: new Date().toISOString(),
+          });
+        } catch (err) { console.warn('Cloud profile sync skipped', err); }
+      }
+
+      async function pushBudgetToCloud(item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('budgets').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            source: item.source,
+            amount: item.amount,
+            note: item.note || '',
+            date_key: item.dateKey,
+          });
+        } catch (err) { console.warn('Cloud budget sync skipped', err); }
+      }
+
+      async function pushSavingToCloud(dateKey, item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('savings').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            date_key: dateKey,
+            type: item.type,
+            amount: item.amount,
+            note: item.note || '',
+          });
+        } catch (err) { console.warn('Cloud saving sync skipped', err); }
+      }
+
+      async function pushExpenseToCloud(dateKey, item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('expenses').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            date_key: dateKey,
+            category: item.category,
+            transport_type: item.transportType || null,
+            amount: item.amount,
+            note: item.note || '',
+          });
+        } catch (err) { console.warn('Cloud expense sync skipped', err); }
+      }
+
+      async function syncAllWithCloud() {
+        if (!sb || !currentUser) return;
+        try {
+          await pushProfileToCloud();
+          for (const b of budgetData) await pushBudgetToCloud(b);
+          for (const dk of Object.keys(savingsData)) {
+            for (const s of (savingsData[dk] || [])) await pushSavingToCloud(dk, s);
+          }
+          for (const dk of Object.keys(expensesData)) {
+            for (const e of (expensesData[dk] || [])) await pushExpenseToCloud(dk, e);
+          }
+
+          const [pRes, bRes, sRes, eRes] = await Promise.all([
+            sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle(),
+            sb.from('budgets').select('*').eq('user_id', currentUser.id),
+            sb.from('savings').select('*').eq('user_id', currentUser.id),
+            sb.from('expenses').select('*').eq('user_id', currentUser.id),
+          ]);
+
+          if (pRes.data && pRes.data.name) {
+            profile = {
+              name: pRes.data.name,
+              currency: pRes.data.currency || 'PHP',
+              language: pRes.data.language || 'Taglish',
+              transports: pRes.data.transports || ['jeepney'],
+              categories: pRes.data.categories || ['food', 'others'],
+            };
+            if (pRes.data.reminder_settings) reminderSettings = { ...reminderSettings, ...pRes.data.reminder_settings };
+          }
+          if (Array.isArray(bRes.data) && bRes.data.length) {
+            budgetData = bRes.data.map(r => ({ id: r.id, source: r.source, amount: Number(r.amount), note: r.note, dateKey: r.date_key }));
+          }
+          if (Array.isArray(sRes.data) && sRes.data.length) {
+            const grouped = {};
+            sRes.data.forEach(r => {
+              if (!grouped[r.date_key]) grouped[r.date_key] = [];
+              grouped[r.date_key].push({ id: r.id, type: r.type, amount: Number(r.amount), note: r.note });
+            });
+            savingsData = grouped;
+          }
+          if (Array.isArray(eRes.data) && eRes.data.length) {
+            const grouped = {};
+            eRes.data.forEach(r => {
+              if (!grouped[r.date_key]) grouped[r.date_key] = [];
+              grouped[r.date_key].push({ id: r.id, category: r.category, transportType: r.transport_type, amount: Number(r.amount), note: r.note });
+            });
+            expensesData = grouped;
+          }
+
+          saveAll();
+          renderAll();
+          updateNotifStatusUI();
+          showToast('Synced with cloud ☁️✨');
         } catch (err) {
-          showToast('Could not export backup');
+          console.warn('Cloud sync error', err);
+          showToast('Cloud sync failed — saved locally');
+        }
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const inBtn = document.getElementById('auth-tab-signin');
+        const upBtn = document.getElementById('auth-tab-signup');
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const title = document.getElementById('auth-modal-title');
+        document.getElementById('auth-feedback').classList.add('hidden');
+        if (mode === 'signin') {
+          inBtn.className = 'py-1.5 rounded-xl bg-white text-lavender-800 text-xs font-extrabold shadow-sm transition';
+          upBtn.className = 'py-1.5 rounded-xl text-lavender-600 text-xs font-extrabold transition';
+          submitBtn.textContent = 'Sign In';
+          title.textContent = 'Sign In to Cloud Sync';
+        } else {
+          upBtn.className = 'py-1.5 rounded-xl bg-white text-lavender-800 text-xs font-extrabold shadow-sm transition';
+          inBtn.className = 'py-1.5 rounded-xl text-lavender-600 text-xs font-extrabold transition';
+          submitBtn.textContent = 'Create Account';
+          title.textContent = 'Create Your Account';
+        }
+      }
+
+      const openAuthBtn = document.getElementById('open-auth-btn');
+      if (openAuthBtn) openAuthBtn.addEventListener('click', () => document.getElementById('auth-modal').classList.remove('hidden'));
+      document.getElementById('close-auth-btn').addEventListener('click', () => document.getElementById('auth-modal').classList.add('hidden'));
+      document.getElementById('auth-continue-offline').addEventListener('click', () => document.getElementById('auth-modal').classList.add('hidden'));
+      document.getElementById('auth-tab-signin').addEventListener('click', () => setAuthMode('signin'));
+      document.getElementById('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
+
+      document.getElementById('auth-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!sb) { showToast('Supabase client unavailable'); return; }
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const fb = document.getElementById('auth-feedback');
+        fb.classList.remove('hidden');
+        fb.textContent = authMode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+        try {
+          if (authMode === 'signin') {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) { fb.textContent = error.message; return; }
+            currentUser = data.user;
+            updateCloudUI();
+            document.getElementById('auth-modal').classList.add('hidden');
+            await syncAllWithCloud();
+          } else {
+            const { data, error } = await sb.auth.signUp({ email, password });
+            if (error) { fb.textContent = error.message; return; }
+            if (data.session) {
+              currentUser = data.user;
+              updateCloudUI();
+              document.getElementById('auth-modal').classList.add('hidden');
+              await syncAllWithCloud();
+            } else {
+              fb.textContent = 'Check your email inbox to verify your account, then sign in! 💌';
+            }
+          }
+        } catch (err) {
+          fb.textContent = 'Could not reach Supabase. Please try again.';
         }
       });
 
-      // Import Backup (.json) — supports both new and older W.Save backups
-      document.getElementById('import-data-input').addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!parsed || (parsed.app !== 'Financial Tracker' && parsed.app !== 'W.Save')) {
-              showToast('Invalid backup file');
-              return;
-            }
-            if (parsed.profile) profile = parsed.profile;
-            if (Array.isArray(parsed.budgetData)) budgetData = parsed.budgetData;
-            if (parsed.savingsData && typeof parsed.savingsData === 'object') savingsData = parsed.savingsData;
-            if (parsed.expensesData && typeof parsed.expensesData === 'object') expensesData = parsed.expensesData;
-            saveAll();
-            renderAll();
-            document.getElementById('setup-modal').classList.add('hidden');
-            showToast('Backup restored! ✨');
-          } catch (err) {
-            showToast('Could not read backup file');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
+      document.getElementById('cloud-sync-btn').addEventListener('click', () => syncAllWithCloud());
+      document.getElementById('cloud-signout-btn').addEventListener('click', async () => {
+        if (!sb) return;
+        await sb.auth.signOut();
+        currentUser = null;
+        updateCloudUI();
+        showToast('Signed out (local data kept safe)');
       });
+
+      if (sb) {
+        sb.auth.getSession().then(({ data }) => {
+          currentUser = data && data.session ? data.session.user : null;
+          updateCloudUI();
+          if (currentUser) syncAllWithCloud();
+        });
+      }
+      updateCloudUI();
     };
   </script>
 </body>
