@@ -894,6 +894,15 @@
             <input id="auth-password" type="password" required minlength="6" placeholder="Min. 6 characters"
               class="w-full px-4 py-3 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-bold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
           </div>
+          <div id="auth-otp-wrap" class="hidden space-y-2 pt-1">
+            <label for="auth-otp-code" class="block text-[10px] font-extrabold uppercase tracking-wider text-lavender-600 mb-1">6-Digit Verification Code</label>
+            <input id="auth-otp-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="• • • • • •"
+              class="w-full px-4 py-3 rounded-2xl bg-lavender-100/80 border-2 border-dashed border-lavender-400 text-center font-display font-black text-xl tracking-[0.45em] text-lavender-900 placeholder:tracking-[0.35em] placeholder:text-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-500" />
+            <button id="auth-resend-otp-btn" type="button"
+              class="w-full text-[11px] font-extrabold text-lavender-600 hover:text-lavender-800 py-1 transition">
+              Resend code
+            </button>
+          </div>
           <p id="auth-feedback" class="hidden text-[11px] font-bold text-lavender-700 bg-lavender-100 rounded-xl px-3.5 py-2.5"></p>
           <button id="auth-submit-btn" type="submit"
             class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
@@ -931,7 +940,7 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     let currentUser = null;
     let authMode = 'signin';
-
+    let pendingOtpEmail = '';
     // =========================================================================
     // CONSTANTS & STATE
     // =========================================================================
@@ -2409,10 +2418,17 @@
 
       function setAuthMode(mode) {
         authMode = mode;
+        pendingOtpEmail = '';
         const inBtn = document.getElementById('auth-tab-signin');
         const upBtn = document.getElementById('auth-tab-signup');
         const submitBtn = document.getElementById('auth-submit-btn');
         const title = document.getElementById('auth-modal-title');
+        const otpWrap = document.getElementById('auth-otp-wrap');
+        const otpInput = document.getElementById('auth-otp-code');
+        const passInput = document.getElementById('auth-password');
+        if (otpWrap) otpWrap.classList.add('hidden');
+        if (otpInput) { otpInput.required = false; otpInput.value = ''; }
+        if (passInput) passInput.required = true;
         document.getElementById('auth-feedback').classList.add('hidden');
         if (mode === 'signin') {
           inBtn.className = 'py-2 rounded-xl bg-white text-lavender-800 text-xs font-extrabold shadow-sm transition';
@@ -2438,17 +2454,55 @@
       document.getElementById('auth-tab-signin').addEventListener('click', () => setAuthMode('signin'));
       document.getElementById('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
 
+      const resendOtpBtn = document.getElementById('auth-resend-otp-btn');
+      if (resendOtpBtn) {
+        resendOtpBtn.addEventListener('click', async () => {
+          if (!sb || !pendingOtpEmail) return;
+          const fb = document.getElementById('auth-feedback');
+          fb.classList.remove('hidden');
+          fb.textContent = 'Sending a fresh 6-digit code...';
+          const { error } = await sb.auth.resend({ type: 'signup', email: pendingOtpEmail });
+          fb.textContent = error ? error.message : 'New code sent! Check your inbox & spam 💌';
+        });
+      }
+
       document.getElementById('auth-form').addEventListener('submit', async e => {
         e.preventDefault();
         if (!sb) { showToast('Supabase client unavailable'); return; }
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-password').value;
+        const otpInput = document.getElementById('auth-otp-code');
+        const otpWrap = document.getElementById('auth-otp-wrap');
+        const submitBtn = document.getElementById('auth-submit-btn');
         const fb = document.getElementById('auth-feedback');
         fb.classList.remove('hidden');
-        fb.textContent = authMode === 'signin' ? 'Logging in...' : 'Creating account...';
 
         try {
+          if (authMode === 'verify_otp') {
+            const token = (otpInput ? otpInput.value : '').trim();
+            if (!/^\d{6}$/.test(token)) {
+              fb.textContent = 'Please enter the 6-digit code from your email.';
+              return;
+            }
+            fb.textContent = 'Verifying code...';
+            const { data, error } = await sb.auth.verifyOtp({
+              email: pendingOtpEmail || email,
+              token,
+              type: 'signup',
+            });
+            if (error) { fb.textContent = error.message; return; }
+            currentUser = data.user || (data.session && data.session.user) || null;
+            pendingOtpEmail = '';
+            setAuthMode('signin');
+            updateCloudUI();
+            hideAuthPage();
+            await syncAllWithCloud();
+            if (!profile.name) openSetupModal(false);
+            return;
+          }
+
           if (authMode === 'signin') {
+            fb.textContent = 'Logging in...';
             const { data, error } = await sb.auth.signInWithPassword({ email, password });
             if (error) { fb.textContent = error.message; return; }
             currentUser = data.user;
@@ -2457,6 +2511,7 @@
             await syncAllWithCloud();
             if (!profile.name) openSetupModal(false);
           } else {
+            fb.textContent = 'Creating account & sending code...';
             const { data, error } = await sb.auth.signUp({ email, password });
             if (error) { fb.textContent = error.message; return; }
             if (data.session) {
@@ -2466,7 +2521,12 @@
               await syncAllWithCloud();
               if (!profile.name) openSetupModal(false);
             } else {
-              fb.textContent = 'Check your email inbox to verify your account, then login! 💌';
+              pendingOtpEmail = email;
+              authMode = 'verify_otp';
+              if (otpWrap) otpWrap.classList.remove('hidden');
+              if (otpInput) { otpInput.required = true; otpInput.focus(); }
+              submitBtn.textContent = 'Verify Code';
+              fb.textContent = 'Enter the 6-digit code sent to your email! 💌';
             }
           }
         } catch (err) {
