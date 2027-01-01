@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>W.Save — 2027 Savings & Expense Tracker</title>
+  <title>Financial Tracker — 2027 Budget, Savings & Expense Tracker</title>
 
   <!-- Android / PWA Installability & Theme Meta Tags -->
   <meta name="theme-color" content="#9D6EEB" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="W.Save" />
+  <meta name="apple-mobile-web-app-title" content="Financial Tracker" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" />
   <link id="pwa-manifest-link" rel="manifest" />
 
   <!-- Cute Inline SVG Favicon & App Icon -->
@@ -161,7 +162,7 @@
             🐷
           </div>
           <div>
-            <h1 class="font-display text-lg font-black tracking-tight text-lavender-900 leading-none">W.Save</h1>
+            <h1 class="font-display text-lg font-black tracking-tight text-lavender-900 leading-none">Financial Tracker</h1>
             <p id="header-subtitle" class="text-[10px] font-bold text-lavender-600/80 mt-0.5">2027 • Save gently, zero pressure</p>
           </div>
         </div>
@@ -221,14 +222,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Sample data shortcut (auto-hides once real data exists) -->
-        <div id="sample-data-wrap" class="flex justify-center">
-          <button id="load-sample-btn" type="button"
-            class="px-3.5 py-1.5 rounded-full bg-lavender-100 border border-lavender-200 text-[11px] font-extrabold text-lavender-700 hover:bg-lavender-200 active:scale-95 transition">
-            ✨ Load sample 2027 data to preview graphs
-          </button>
         </div>
 
         <!-- Overall Comparison Bar Graph -->
@@ -734,7 +727,7 @@
       <div class="bg-pastel-hero p-5 text-white relative">
         <button id="close-setup-btn" type="button" class="hidden absolute top-4 right-4 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
         <span class="text-2xl">🐷💜</span>
-        <h2 class="font-display text-xl font-black mt-1">Welcome to W.Save</h2>
+        <h2 class="font-display text-xl font-black mt-1">Welcome to Financial Tracker</h2>
         <p class="text-[11px] font-semibold text-white/85">Personalize your pastel 2027 money tracker.</p>
       </div>
 
@@ -768,7 +761,7 @@
 
         <button type="submit"
           class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
-          Save & Start W.Save ✨
+          Save & Start Financial Tracker ✨
         </button>
 
         <!-- Data Backup (Export / Import JSON) -->
@@ -1202,7 +1195,6 @@
         total: donutTotal,
       });
 
-      document.getElementById('sample-data-wrap').classList.toggle('hidden', hasAnyRealData());
       renderHomeMonthlySummary();
     }
 
@@ -1793,30 +1785,6 @@
       renderExpenses();
     }
 
-    function loadSampleData() {
-      const todayKey = getTodayKey();
-      budgetData = [
-        { id: 'b1', source: 'allowance', amount: 5000, note: 'Allowance from Papa', dateKey: todayKey },
-        { id: 'b2', source: 'scholarship', amount: 3000, note: 'Scholarship stipend', dateKey: todayKey },
-        { id: 'b3', source: 'extra', amount: 700, note: 'Extra side gift', dateKey: todayKey },
-      ];
-      savingsData = {
-        [todayKey]: [{ id: 's1', type: 'save', amount: 450, note: 'First 2027 ipon' }],
-        '2027-01-02': [{ id: 's2', type: 'save', amount: 300, note: 'Coins saved' }],
-        '2027-01-03': [{ id: 's3', type: 'deduct', amount: 120, note: 'Milk tea treat' }],
-      };
-      expensesData = {
-        [todayKey]: [
-          { id: 'e1', category: 'food', amount: 185, note: 'Iced coffee & lunch' },
-          { id: 'e2', category: 'shopping', amount: 499, note: 'Cute tote bag' },
-          { id: 'e3', category: 'transport', transportType: 'jeepney', amount: 45, note: 'Jeepney fare' },
-        ],
-      };
-      saveAll();
-      renderAll();
-      showToast('Sample 2027 data loaded! ✨');
-    }
-
     // =========================================================================
     // INIT & EVENT LISTENERS
     // =========================================================================
@@ -1862,7 +1830,7 @@
       });
 
       // Home sample data & monthly summary arrows
-      document.getElementById('load-sample-btn').addEventListener('click', loadSampleData);
+      // Home monthly summary arrows
       document.getElementById('home-ms-prev').addEventListener('click', () => { if (homeSummaryMonth > 0) { homeSummaryMonth--; renderHomeMonthlySummary(); } });
       document.getElementById('home-ms-next').addEventListener('click', () => { if (homeSummaryMonth < 11) { homeSummaryMonth++; renderHomeMonthlySummary(); } });
 
@@ -1980,11 +1948,29 @@
       // Open welcome setup only on first visit
       if (!profile.name) openSetupModal(false);
 
-      // Register dynamic PWA manifest so Chrome on Android can install W.Save
+      // Generate a real 180x180 PNG apple-touch-icon so iOS Safari shows the piggy instead of "W"
+      try {
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 180;
+        iconCanvas.height = 180;
+        const ctx = iconCanvas.getContext('2d');
+        ctx.fillStyle = '#9D6EEB';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.font = '104px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐷', 90, 96);
+        const appleIcon = document.getElementById('apple-touch-icon-link');
+        if (appleIcon) appleIcon.href = iconCanvas.toDataURL('image/png');
+      } catch (err) {
+        console.warn('Apple touch icon generation skipped', err);
+      }
+
+      // Register dynamic PWA manifest so Chrome on Android can install Financial Tracker
       try {
         const manifest = {
-          name: 'W.Save — 2027 Tracker',
-          short_name: 'W.Save',
+          name: 'Financial Tracker — 2027',
+          short_name: 'Financial Tracker',
           description: 'Cute pastel purple 2027 budget, savings & expense tracker.',
           start_url: './',
           display: 'standalone',
@@ -2010,7 +1996,7 @@
       document.getElementById('export-data-btn').addEventListener('click', () => {
         try {
           const backup = {
-            app: 'W.Save',
+            app: 'Financial Tracker',
             exportedAt: new Date().toISOString(),
             profile,
             budgetData,
@@ -2021,7 +2007,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `wsave-backup-${getTodayKey()}.json`;
+          a.download = `financial-tracker-backup-${getTodayKey()}.json`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2032,7 +2018,7 @@
         }
       });
 
-      // Import Backup (.json)
+      // Import Backup (.json) — supports both new and older W.Save backups
       document.getElementById('import-data-input').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -2040,8 +2026,8 @@
         reader.onload = ev => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (!parsed || parsed.app !== 'W.Save') {
-              showToast('Invalid W.Save backup file');
+            if (!parsed || (parsed.app !== 'Financial Tracker' && parsed.app !== 'W.Save')) {
+              showToast('Invalid backup file');
               return;
             }
             if (parsed.profile) profile = parsed.profile;
