@@ -20,6 +20,8 @@
   <!-- Google Fonts: Nunito (cute rounded display) & Inter (clean body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cyzuzijlsnlzgzcxnrnu.supabase.co" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
@@ -246,15 +248,15 @@
             </div>
 
             <!-- Remaining Budget Progress Bar (Pastel Red Accent) -->
-            <div class="mt-4 bg-rose-200/35 rounded-2xl p-3 border border-rose-200/75" style="backdrop-filter: blur(6px);">
+            <div class="mt-4 bg-rose-400/65 rounded-2xl p-3 border border-rose-200/90 shadow-sm" style="backdrop-filter: blur(6px);">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-rose-50">Remaining Budget</span>
+                <span class="text-white">Remaining Budget</span>
                 <span id="home-budget-remaining" class="font-display font-black text-white">₱0.00</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-white/30 overflow-hidden mt-2">
-                <div id="home-remaining-bar" class="h-full rounded-full bg-gradient-to-r from-rose-200 to-rose-300 transition-all duration-500" style="width: 0%;"></div>
+                <div id="home-remaining-bar" class="h-full rounded-full bg-gradient-to-r from-rose-300 via-rose-500 to-red-400 transition-all duration-500" style="width: 0%;"></div>
               </div>
-              <div class="flex items-center justify-between mt-1.5 text-[10px] font-bold text-rose-50/95">
+              <div class="flex items-center justify-between mt-1.5 text-[10px] font-bold text-white/95">
                 <span id="home-remaining-note">Add your allowance or funds in the Budget tab.</span>
                 <span id="home-remaining-pct">0% left</span>
               </div>
@@ -350,8 +352,8 @@
                 <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Total Spent</p>
                 <p id="bud-spent-sub" class="font-display text-sm font-black truncate">₱0.00</p>
               </div>
-              <div class="rounded-2xl bg-rose-200/35 backdrop-blur-sm p-2.5 border border-rose-200/75">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-rose-50">Remaining</p>
+              <div class="rounded-2xl bg-rose-400/65 backdrop-blur-sm p-2.5 border border-rose-200/90 shadow-sm">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-white/95">Remaining</p>
                 <p id="bud-remaining-sub" class="font-display text-sm font-black text-white truncate">₱0.00</p>
               </div>
             </div>
@@ -482,9 +484,9 @@
               <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Total Saved</p>
               <p id="piggy-saved-sub" class="font-display text-sm font-black truncate">₱0.00</p>
             </div>
-            <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
-              <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Deducted</p>
-              <p id="piggy-deducted-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+            <div class="rounded-2xl bg-rose-400/65 backdrop-blur-sm p-2.5 border border-rose-200/90 shadow-sm">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-white/95">Deducted</p>
+              <p id="piggy-deducted-sub" class="font-display text-sm font-black text-white truncate">₱0.00</p>
             </div>
           </div>
         </div>
@@ -2060,47 +2062,58 @@
     // =========================================================================
     function setupAppIcons() {
       try {
-        const size = 180;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        // Render at 1024x1024 so iOS & Android splash/loading screens stay razor-sharp
+        const drawIconDataUrl = (size) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return null;
 
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#B892F8');
-        grad.addColorStop(1, '#8452D6');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
+          // Scale original 180x180 vector coordinates up cleanly
+          const scale = size / 180;
+          ctx.scale(scale, scale);
 
-        const cx = size / 2;
-        const cy = size / 2 + 6;
-        ctx.fillStyle = '#F7A8C8';
-        ctx.beginPath(); ctx.ellipse(cx - 42, cy - 38, 19, 25, -0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 42, cy - 38, 19, 25, 0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#F071A4';
-        ctx.beginPath(); ctx.ellipse(cx - 41, cy - 36, 9, 13, -0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 41, cy - 36, 9, 13, 0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFC2DC';
-        ctx.beginPath(); ctx.ellipse(cx, cy, 56, 48, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
-        ctx.beginPath(); ctx.ellipse(cx - 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2D1A4A';
-        ctx.beginPath(); ctx.arc(cx - 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(cx - 24.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.arc(cx + 19.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FF94C2';
-        ctx.beginPath(); ctx.ellipse(cx, cy + 11, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#4A2575';
-        ctx.beginPath(); ctx.ellipse(cx - 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#4A2575'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(cx, cy + 20, 14, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+          const grad = ctx.createLinearGradient(0, 0, 180, 180);
+          grad.addColorStop(0, '#B892F8');
+          grad.addColorStop(1, '#8452D6');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 180, 180);
 
-        const pngUrl = canvas.toDataURL('image/png');
+          const cx = 90;
+          const cy = 96;
+          ctx.fillStyle = '#F7A8C8';
+          ctx.beginPath(); ctx.ellipse(cx - 42, cy - 38, 19, 25, -0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + 42, cy - 38, 19, 25, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#F071A4';
+          ctx.beginPath(); ctx.ellipse(cx - 41, cy - 36, 9, 13, -0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + 41, cy - 36, 9, 13, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFC2DC';
+          ctx.beginPath(); ctx.ellipse(cx, cy, 56, 48, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
+          ctx.beginPath(); ctx.ellipse(cx - 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#2D1A4A';
+          ctx.beginPath(); ctx.arc(cx - 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(cx - 24.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.arc(cx + 19.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FF94C2';
+          ctx.beginPath(); ctx.ellipse(cx, cy + 11, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4A2575';
+          ctx.beginPath(); ctx.ellipse(cx - 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#4A2575'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy + 20, 14, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+
+          return canvas.toDataURL('image/png');
+        };
+
+        const applePngUrl = drawIconDataUrl(512);
+        const splashPngUrl = drawIconDataUrl(1024);
+        if (!applePngUrl || !splashPngUrl) return;
+
         const appleIcon = document.getElementById('apple-touch-icon-link');
-        if (appleIcon) appleIcon.setAttribute('href', pngUrl);
+        if (appleIcon) appleIcon.setAttribute('href', applePngUrl);
 
         const manifest = {
           name: 'Financial Tracker',
@@ -2109,7 +2122,10 @@
           display: 'standalone',
           background_color: '#FAF7FF',
           theme_color: '#9D6EEB',
-          icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }],
+          icons: [
+            { src: applePngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+            { src: splashPngUrl, sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+          ],
         };
         const manifestLink = document.getElementById('pwa-manifest-link');
         if (manifestLink) {
@@ -2123,8 +2139,7 @@
     // =========================================================================
     // INIT & EVENT LISTENERS
     // =========================================================================
-    window.onload = function () {
-      setupAppIcons();
+    function initApp() {
       loadAll();
       const todayKey = getTodayKey();
       currentMonth = Number(todayKey.slice(5, 7)) - 1;
@@ -2134,7 +2149,14 @@
 
       renderAll();
 
-      // Cloud sync helpers
+      // Defer heavy high-res icon canvas encoding so first paint stays instant
+      const runIcons = () => setupAppIcons();
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(runIcons, { timeout: 500 });
+      } else {
+        setTimeout(runIcons, 50);
+      }
+
       function showAuthPage(allowClose) {
         document.getElementById('setup-modal').classList.add('hidden');
         document.getElementById('close-auth-btn').classList.toggle('hidden', !allowClose);
@@ -2252,18 +2274,16 @@
               categories: pRes.data.categories || [],
             };
             if (pRes.data.reminder_settings) {
-              const { _customOptions, ...cleanReminders } = pRes.data.reminder_settings;
-              reminderSettings = { ...reminderSettings, ...cleanReminders };
-              if (_customOptions && typeof _customOptions === 'object') {
-                if (Array.isArray(_customOptions.budgetSources) && _customOptions.budgetSources.length) BUDGET_SOURCES = _customOptions.budgetSources;
-                if (Array.isArray(_customOptions.transportOptions) && _customOptions.transportOptions.length) TRANSPORT_OPTIONS = _customOptions.transportOptions;
-                if (Array.isArray(_customOptions.categoryOptions) && _customOptions.categoryOptions.length) CATEGORY_OPTIONS = _customOptions.categoryOptions;
+              const rs = pRes.data.reminder_settings;
+              if (rs._customOptions) {
+                if (Array.isArray(rs._customOptions.budgetSources) && rs._customOptions.budgetSources.length) BUDGET_SOURCES = rs._customOptions.budgetSources;
+                if (Array.isArray(rs._customOptions.transportOptions) && rs._customOptions.transportOptions.length) TRANSPORT_OPTIONS = rs._customOptions.transportOptions;
+                if (Array.isArray(rs._customOptions.categoryOptions) && rs._customOptions.categoryOptions.length) CATEGORY_OPTIONS = rs._customOptions.categoryOptions;
               }
+              const { _customOptions, ...cleanRs } = rs;
+              reminderSettings = { ...reminderSettings, ...cleanRs };
             }
-          } else if (profile.name) {
-            await pushProfileToCloud();
           }
-
           if (Array.isArray(bRes.data) && bRes.data.length) {
             budgetData = bRes.data.map(r => ({ id: r.id, source: r.source, amount: Number(r.amount), note: r.note, dateKey: r.date_key }));
           }
@@ -2284,13 +2304,55 @@
             expensesData = grouped;
           }
 
-          for (const b of budgetData) await pushBudgetToCloud(b);
-          for (const dk of Object.keys(savingsData)) {
-            for (const s of (savingsData[dk] || [])) await pushSavingToCloud(dk, s);
+          // Batch push local items in parallel instead of awaiting one-by-one
+          const pushTasks = [];
+          if (profile.name) {
+            pushTasks.push(pushProfileToCloud());
           }
-          for (const dk of Object.keys(expensesData)) {
-            for (const e of (expensesData[dk] || [])) await pushExpenseToCloud(dk, e);
+          if (budgetData.length) {
+            pushTasks.push(
+              sb.from('budgets').upsert(budgetData.map(b => ({
+                id: b.id,
+                user_id: currentUser.id,
+                source: b.source,
+                amount: b.amount,
+                note: b.note || '',
+                date_key: b.dateKey,
+              })))
+            );
           }
+          const savingRows = [];
+          Object.keys(savingsData).forEach(dk => {
+            (savingsData[dk] || []).forEach(s => {
+              savingRows.push({
+                id: s.id,
+                user_id: currentUser.id,
+                date_key: dk,
+                type: s.type,
+                amount: s.amount,
+                note: s.note || '',
+              });
+            });
+          });
+          if (savingRows.length) pushTasks.push(sb.from('savings').upsert(savingRows));
+
+          const expenseRows = [];
+          Object.keys(expensesData).forEach(dk => {
+            (expensesData[dk] || []).forEach(e => {
+              expenseRows.push({
+                id: e.id,
+                user_id: currentUser.id,
+                date_key: dk,
+                category: e.category,
+                transport_type: e.transportType || null,
+                amount: e.amount,
+                note: e.note || '',
+              });
+            });
+          });
+          if (expenseRows.length) pushTasks.push(sb.from('expenses').upsert(expenseRows));
+
+          if (pushTasks.length) await Promise.all(pushTasks);
 
           saveAll();
           renderAll();
@@ -2670,7 +2732,13 @@
         openSetupModal(false);
       }
       updateCloudUI();
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
