@@ -844,7 +844,7 @@
             Sign In
           </button>
         </div>
-        <div id="cloud-signedin-actions" class="hidden grid grid-cols-2 gap-2">
+        <div id="cloud-signedin-actions" class="hidden grid-cols-2 gap-2">
           <button id="cloud-sync-btn" type="button"
             class="py-2 rounded-xl bg-white border border-lavender-200 text-[11px] font-extrabold text-lavender-700 hover:bg-lavender-100 transition">
             Sync Now ☁️
@@ -2511,9 +2511,17 @@
             await syncAllWithCloud();
             if (!profile.name) openSetupModal(false);
           } else {
-            fb.textContent = 'Creating account & sending code...';
+            fb.textContent = 'Checking account & sending code...';
             const { data, error } = await sb.auth.signUp({ email, password });
             if (error) { fb.textContent = error.message; return; }
+
+            // Supabase returns a user with an empty identities array when email already exists
+            const alreadyExists = !data.user || (Array.isArray(data.user.identities) && data.user.identities.length === 0);
+            if (alreadyExists) {
+              fb.textContent = 'An account with this email already exists. Switch to Login to sign in!';
+              return;
+            }
+
             if (data.session) {
               currentUser = data.user;
               updateCloudUI();
