@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>W.Save — 2027 Savings & Expense Tracker</title>
+
+  <!-- Android / PWA Installability & Theme Meta Tags -->
+  <meta name="theme-color" content="#9D6EEB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="W.Save" />
+  <link id="pwa-manifest-link" rel="manifest" />
+
+  <!-- Cute Inline SVG Favicon & App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='32' fill='%239D6EEB'/%3E%3Ctext x='60' y='78' font-size='64' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Nunito (cute rounded display) & Inter (clean body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Nunito', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            lavender: {
+              50: '#FAF7FF',
+              100: '#F3ECFF',
+              200: '#E5D6FF',
+              300: '#D2B8FF',
+              400: '#B892F8',
+              500: '#9D6EEB',
+              600: '#8452D6',
+              700: '#6D3EB8',
+              800: '#55318F',
+              900: '#3D2366',
+            },
+            blush: {
+              50: '#FFF5FA',
+              100: '#FFE8F3',
+              200: '#FFD0E6',
+              300: '#FFACD2',
+              400: '#F882B7',
+              500: '#E7619D',
+            },
+          },
+          boxShadow: {
+            card: '0 8px 28px -8px rgba(132, 82, 214, 0.14)',
+            soft: '0 4px 16px -4px rgba(157, 110, 235, 0.22)',
+            nav: '0 -8px 28px -8px rgba(109, 62, 184, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base pastel purple dreamy background */
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, #F3E8FF 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, #FCE7F3 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, #EDE9FE 0%, transparent 50%),
+        #FAF7FF;
+      color: #3D2366;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide scrollbars cleanly while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Piggy bank wave shimmer & coin bounce */
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .piggy-wave-path {
+      animation: waveSlide 4.5s linear infinite;
+    }
+    #piggy-fill-level {
+      transition: transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    #piggy-grow-wrap {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+    @keyframes piggyBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-9px) scale(1.06); }
+      65% { transform: translateY(2px) scale(0.97); }
+    }
+    .piggy-bounce {
+      animation: piggyBounce 0.55s ease-out;
+    }
+
+    /* Coin drop effect */
+    @keyframes coinDrop {
+      0% { opacity: 0; transform: translate(-50%, -26px) scale(0.7); }
+      25% { opacity: 1; }
+      85% { opacity: 1; transform: translate(-50%, 18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, 26px) scale(0.5); }
+    }
+    .coin-drop-anim {
+      animation: coinDrop 0.65s ease-in forwards;
+    }
+
+    /* Donut chart floating category icon pop */
+    @keyframes iconPop {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      70% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .donut-floating-icon {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      animation: iconPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Cute pastel gradients */
+    .bg-pastel-hero {
+      background: linear-gradient(135deg, #B892F8 0%, #9D6EEB 48%, #C4A1FF 100%);
+    }
+    .bg-pastel-budget {
+      background: linear-gradient(135deg, #A78BFA 0%, #8B7CE8 55%, #B8B5FF 100%);
+    }
+    .bg-pastel-expense {
+      background: linear-gradient(135deg, #C084FC 0%, #D99BF6 50%, #F4A5CF 100%);
+    }
+
+    /* Smooth modal entrance */
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-up {
+      animation: sheetUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- Main Mobile App Shell (fits Android screens comfortably) -->
+  <div class="mx-auto w-full max-w-[430px] min-h-screen flex flex-col relative pb-24">
+
+    <!-- Sticky Cute Pastel Top Header -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2 bg-[#FAF7FF]/85 backdrop-blur-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-lavender-300 via-lavender-400 to-blush-300 flex items-center justify-center shadow-soft text-lg">
+            🐷
+          </div>
+          <div>
+            <h1 class="font-display text-lg font-black tracking-tight text-lavender-900 leading-none">W.Save</h1>
+            <p id="header-subtitle" class="text-[10px] font-bold text-lavender-600/80 mt-0.5">2027 • Save gently, zero pressure</p>
+          </div>
+        </div>
+        <button id="open-profile-btn" type="button"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-lavender-200 shadow-sm text-xs font-extrabold text-lavender-700 hover:bg-lavender-50 active:scale-95 transition">
+          <span id="profile-btn-avatar">💜</span>
+          <span id="profile-btn-name">Profile</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-2 space-y-4">
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: HOME (Summary Report)                                    -->
+      <!-- =============================================================== -->
+      <section id="tab-home" class="space-y-4">
+
+        <!-- Hero Summary Card -->
+        <div class="bg-pastel-hero rounded-[28px] p-5 text-white shadow-card relative overflow-hidden">
+          <div class="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-white/15 blur-sm pointer-events-none"></div>
+          <div class="absolute -bottom-10 -left-6 w-24 h-24 rounded-full bg-blush-200/25 blur-sm pointer-events-none"></div>
+
+          <div class="relative">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-white/80">Summary Report • 2027</p>
+            <h2 id="home-greeting" class="font-display text-xl font-black mt-0.5">Hi there! Here's your overview</h2>
+
+            <!-- 3 Mini KPI Tiles -->
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25 text-center">
+                <p class="text-[9px] font-bold uppercase tracking-wide text-white/80">Budget</p>
+                <p id="home-total-budget" class="font-display text-sm font-black mt-0.5 truncate">₱0.00</p>
+              </div>
+              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25 text-center">
+                <p class="text-[9px] font-bold uppercase tracking-wide text-white/80">Spent</p>
+                <p id="home-total-expenses" class="font-display text-sm font-black mt-0.5 truncate">₱0.00</p>
+              </div>
+              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25 text-center">
+                <p class="text-[9px] font-bold uppercase tracking-wide text-white/80">Savings</p>
+                <p id="home-total-savings" class="font-display text-sm font-black mt-0.5 truncate">₱0.00</p>
+              </div>
+            </div>
+
+            <!-- Remaining Budget Progress Bar -->
+            <div class="mt-4 bg-white/20 rounded-2xl p-3 border border-white/25">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-white/90">Remaining Budget</span>
+                <span id="home-budget-remaining" class="font-display font-black">₱0.00</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white/25 overflow-hidden mt-2">
+                <div id="home-remaining-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-200 to-white transition-all duration-500" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1.5 text-[10px] font-bold text-white/85">
+                <span id="home-remaining-note">Add your allowance or funds in the Budget tab.</span>
+                <span id="home-remaining-pct">0% left</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample data shortcut (auto-hides once real data exists) -->
+        <div id="sample-data-wrap" class="flex justify-center">
+          <button id="load-sample-btn" type="button"
+            class="px-3.5 py-1.5 rounded-full bg-lavender-100 border border-lavender-200 text-[11px] font-extrabold text-lavender-700 hover:bg-lavender-200 active:scale-95 transition">
+            ✨ Load sample 2027 data to preview graphs
+          </button>
+        </div>
+
+        <!-- Overall Comparison Bar Graph -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Overall Comparison</h3>
+            <span class="text-[10px] font-extrabold text-lavender-600 bg-lavender-100 px-2.5 py-0.5 rounded-full">All Time</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-lavender-800">💰 Budget / Funds</span>
+                <span id="home-bar-budget-lbl" class="text-lavender-700">₱0.00</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-lavender-100 overflow-hidden">
+                <div id="home-bar-budget" class="h-full rounded-full bg-gradient-to-r from-lavender-400 to-violet-400 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-lavender-800">💸 Expenses</span>
+                <span id="home-bar-expenses-lbl" class="text-pink-500">₱0.00</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-blush-100 overflow-hidden">
+                <div id="home-bar-expenses" class="h-full rounded-full bg-gradient-to-r from-blush-300 to-blush-500 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-lavender-800">🐷 Piggy Savings</span>
+                <span id="home-bar-savings-lbl" class="text-lavender-600">₱0.00</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-lavender-100 overflow-hidden">
+                <div id="home-bar-savings" class="h-full rounded-full bg-gradient-to-r from-lavender-300 to-lavender-600 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Circular Donut Chart with Floating Icons -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <h3 class="font-display text-sm font-black text-lavender-900">Money Breakdown</h3>
+          <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
+              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
+              <g id="home-donut-arcs-group"></g>
+            </svg>
+            <div id="home-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-lavender-500">Total Flow</span>
+              <span id="home-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[100px]">₱0.00</span>
+            </div>
+          </div>
+          <div id="home-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
+        </div>
+
+        <!-- Home Monthly Summary (2027) -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary</h3>
+            <div class="flex items-center gap-1">
+              <button id="home-ms-prev" type="button" class="w-7 h-7 rounded-full bg-lavender-100 text-lavender-700 text-sm font-black hover:bg-lavender-200 transition">‹</button>
+              <span id="home-ms-label" class="text-[11px] font-extrabold text-lavender-700 min-w-[72px] text-center">Jan 2027</span>
+              <button id="home-ms-next" type="button" class="w-7 h-7 rounded-full bg-lavender-100 text-lavender-700 text-sm font-black hover:bg-lavender-200 transition">›</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-lavender-50 border border-lavender-200/60 p-2.5">
+              <p class="text-[9px] font-bold uppercase text-lavender-600/80">Budget</p>
+              <p id="home-ms-budget" class="font-display text-xs font-black text-lavender-800 mt-0.5 truncate">₱0.00</p>
+            </div>
+            <div class="rounded-2xl bg-blush-50 border border-blush-200/60 p-2.5">
+              <p class="text-[9px] font-bold uppercase text-blush-500/90">Spent</p>
+              <p id="home-ms-spent" class="font-display text-xs font-black text-blush-500 mt-0.5 truncate">₱0.00</p>
+            </div>
+            <div class="rounded-2xl bg-lavender-100 border border-lavender-200 p-2.5">
+              <p class="text-[9px] font-bold uppercase text-lavender-700/80">Savings</p>
+              <p id="home-ms-savings" class="font-display text-xs font-black text-lavender-700 mt-0.5 truncate">₱0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Jump Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-jump-tab="budget"
+            class="bg-white rounded-2xl p-3 shadow-card border border-lavender-200/70 text-center hover:bg-lavender-50 active:scale-95 transition">
+            <span class="text-xl block">💰</span>
+            <span class="text-[11px] font-extrabold text-lavender-800 mt-1 block">Add Fund</span>
+          </button>
+          <button type="button" data-jump-tab="savings"
+            class="bg-white rounded-2xl p-3 shadow-card border border-lavender-200/70 text-center hover:bg-lavender-50 active:scale-95 transition">
+            <span class="text-xl block">🐷</span>
+            <span class="text-[11px] font-extrabold text-lavender-800 mt-1 block">Save Today</span>
+          </button>
+          <button type="button" data-jump-tab="expenses"
+            class="bg-white rounded-2xl p-3 shadow-card border border-lavender-200/70 text-center hover:bg-blush-50 active:scale-95 transition">
+            <span class="text-xl block">💸</span>
+            <span class="text-[11px] font-extrabold text-lavender-800 mt-1 block">Log Spend</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: BUDGET (Allowance / Scholarship / Extra / Other Fund)    -->
+      <!-- =============================================================== -->
+      <section id="tab-budget" class="hidden space-y-4">
+
+        <!-- Budget Hero Card -->
+        <div class="bg-pastel-budget rounded-[28px] p-5 text-white shadow-card relative overflow-hidden">
+          <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/15 blur-sm pointer-events-none"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-white/85">Total Budget / Funds</p>
+              <span id="bud-entry-count" class="text-[10px] font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">0 entries</span>
+            </div>
+            <p id="bud-total-display" class="font-display text-3xl font-black tracking-tight mt-1">₱0.00</p>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Total Spent</p>
+                <p id="bud-spent-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+              </div>
+              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Remaining</p>
+                <p id="bud-remaining-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Remaining Visual Chart -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Spent vs Remaining</h3>
+            <span id="bud-chart-pct" class="text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full">0% used</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-lavender-100 overflow-hidden flex">
+            <div id="bud-chart-spent-bar" class="h-full bg-gradient-to-r from-blush-300 to-blush-500 transition-all duration-500" style="width: 0%;"></div>
+            <div id="bud-chart-rem-bar" class="h-full bg-gradient-to-r from-lavender-300 to-lavender-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-blush-500">● Spent: <span id="bud-chart-spent-lbl">₱0.00</span></span>
+            <span class="text-lavender-700">● Remaining: <span id="bud-chart-rem-lbl">₱0.00</span></span>
+          </div>
+        </div>
+
+        <!-- Add Budget / Fund Form -->
+        <form id="budget-form" class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <h3 class="font-display text-sm font-black text-lavender-900">Add Money / Fund</h3>
+
+          <!-- Source Chips -->
+          <div id="bud-source-chips" class="grid grid-cols-2 gap-2"></div>
+
+          <div class="relative">
+            <span class="currency-sym absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-black text-lavender-500">₱</span>
+            <input id="bud-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required
+              class="w-full pl-9 pr-4 py-3 rounded-2xl bg-lavender-50 border border-lavender-200 text-lavender-900 font-display font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
+
+          <input id="bud-note-input" type="text" maxlength="40" placeholder="Note (e.g., From Papa, Monthly stipend)"
+            class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-semibold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+
+          <button id="bud-submit-btn" type="submit"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-lavender-600 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
+            + Add to Budget
+          </button>
+        </form>
+
+        <!-- Breakdown by Source -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">By Source</h3>
+          <div id="bud-source-breakdown" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Received Funds History -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">Received Funds History</h3>
+          <div id="bud-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Budget Monthly Summary (2027) -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary (2027)</h3>
+          <div id="bud-monthly-summary-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: SAVINGS (Growing Piggy Bank + 2027 Calendar)             -->
+      <!-- =============================================================== -->
+      <section id="tab-savings" class="hidden space-y-4">
+
+        <!-- Growing & Filling Piggy Bank Hero Card -->
+        <div class="bg-pastel-hero rounded-[28px] p-5 text-white shadow-card relative overflow-hidden text-center">
+          <div class="absolute -top-8 -left-6 w-28 h-28 rounded-full bg-white/15 blur-sm pointer-events-none"></div>
+          <div class="absolute -bottom-8 -right-8 w-28 h-28 rounded-full bg-blush-200/25 blur-sm pointer-events-none"></div>
+
+          <p class="relative text-[11px] font-bold uppercase tracking-wider text-white/85">Piggy Bank Savings</p>
+
+          <!-- Animated Growing + Filling SVG Piggy Bank -->
+          <div class="relative h-28 flex items-end justify-center mt-1 mb-1">
+            <span id="coin-drop-fx" class="hidden absolute top-0 left-1/2 text-lg z-10 pointer-events-none">🪙</span>
+            <div id="piggy-grow-wrap" style="transform: scale(0.76);">
+              <svg id="piggy-svg" viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md">
+                <defs>
+                  <clipPath id="piggy-body-clip">
+                    <ellipse cx="60" cy="56" rx="37" ry="29"></ellipse>
+                  </clipPath>
+                  <linearGradient id="piggy-fill-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFE0F0" />
+                    <stop offset="50%" stop-color="#E5D6FF" />
+                    <stop offset="100%" stop-color="#FCD34D" />
+                  </linearGradient>
+                </defs>
+                <!-- Ears -->
+                <path d="M35 34 L29 19 L46 27 Z" fill="#F5E1FF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+                <path d="M85 34 L91 19 L74 27 Z" fill="#F5E1FF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+                <!-- Feet -->
+                <rect x="37" y="79" width="12" height="12" rx="5" fill="#F5E1FF" stroke="#FFFFFF" stroke-width="1.5" />
+                <rect x="71" y="79" width="12" height="12" rx="5" fill="#F5E1FF" stroke="#FFFFFF" stroke-width="1.5" />
+                <!-- Body Base -->
+                <ellipse cx="60" cy="56" rx="38" ry="30" fill="#FFFFFF" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="2.5"></ellipse>
+                <!-- Shimmering Wave Fill Clipped Inside Piggy Belly -->
+                <g clip-path="url(#piggy-body-clip)">
+                  <g id="piggy-fill-level" style="transform: translateY(82px);">
+                    <path class="piggy-wave-path"
+                      d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 T240 6 L240 90 L0 90 Z"
+                      fill="url(#piggy-fill-grad)" fill-opacity="0.95" />
+                  </g>
+                </g>
+                <!-- Coin Slot -->
+                <rect x="49" y="30" width="22" height="4" rx="2" fill="#6D3EB8" fill-opacity="0.7" />
+                <!-- Snout -->
+                <ellipse cx="60" cy="60" rx="11" ry="8" fill="#FFD6EA" stroke="#FFFFFF" stroke-width="1.8" />
+                <circle cx="56.5" cy="60" r="1.6" fill="#6D3EB8" />
+                <circle cx="63.5" cy="60" r="1.6" fill="#6D3EB8" />
+                <!-- Cute Eyes & Blush -->
+                <circle cx="44" cy="49" r="3" fill="#4C2882" />
+                <circle cx="45" cy="48" r="1" fill="#FFFFFF" />
+                <circle cx="76" cy="49" r="3" fill="#4C2882" />
+                <circle cx="77" cy="48" r="1" fill="#FFFFFF" />
+                <ellipse cx="38" cy="57" rx="4" ry="2.2" fill="#F9A8D4" fill-opacity="0.85" />
+                <ellipse cx="82" cy="57" rx="4" ry="2.2" fill="#F9A8D4" fill-opacity="0.85" />
+              </svg>
+            </div>
+          </div>
+
+          <p id="piggy-total-display" class="relative font-display text-3xl font-black tracking-tight mt-1">₱0.00</p>
+          <span id="piggy-growth-badge" class="relative inline-block mt-1.5 text-[10px] font-extrabold bg-white/20 border border-white/25 px-3 py-0.5 rounded-full">
+            Baby Piggy • Tap Today to save!
+          </span>
+
+          <div class="relative grid grid-cols-2 gap-2.5 mt-4">
+            <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Total Saved</p>
+              <p id="piggy-saved-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+            </div>
+            <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Deducted</p>
+              <p id="piggy-deducted-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Savings Saved vs Deducted Chart -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Saved vs Deducted</h3>
+            <span id="sav-net-badge" class="text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full">Net: ₱0.00</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-lavender-100 overflow-hidden flex">
+            <div id="sav-chart-saved-bar" class="h-full bg-gradient-to-r from-lavender-400 to-lavender-600 transition-all duration-500" style="width: 0%;"></div>
+            <div id="sav-chart-deduct-bar" class="h-full bg-gradient-to-r from-blush-300 to-rose-400 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-lavender-700">● Saved: <span id="sav-chart-saved-lbl">₱0.00</span></span>
+            <span class="text-rose-500">● Deducted: <span id="sav-chart-deduct-lbl">₱0.00</span></span>
+          </div>
+        </div>
+
+        <!-- 2027 Calendar Card -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <button id="cal-prev-month" type="button" class="w-8 h-8 rounded-full bg-lavender-100 text-lavender-700 font-black hover:bg-lavender-200 transition">‹</button>
+            <div class="text-center">
+              <h3 id="cal-month-title" class="font-display text-sm font-black text-lavender-900">January 2027</h3>
+              <p class="text-[10px] font-bold text-lavender-500">Only Today is editable • Past days 🔒</p>
+            </div>
+            <button id="cal-next-month" type="button" class="w-8 h-8 rounded-full bg-lavender-100 text-lavender-700 font-black hover:bg-lavender-200 transition">›</button>
+          </div>
+
+          <!-- Month Pills -->
+          <div id="month-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Weekday Labels -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-lavender-500">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+
+          <!-- Calendar Days Grid -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Savings Donut Graph -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Savings Graph</h3>
+            <div class="flex items-center gap-1">
+              <button id="sav-graph-prev" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">‹</button>
+              <span id="sav-graph-period-label" class="text-[10px] font-extrabold text-lavender-700 min-w-[66px] text-center">Jan 2027</span>
+              <button id="sav-graph-next" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">›</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 bg-lavender-100/80 p-1 rounded-2xl">
+            <button type="button" data-sav-tf="daily" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Daily</button>
+            <button type="button" data-sav-tf="weekly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Weekly</button>
+            <button type="button" data-sav-tf="monthly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition">Monthly</button>
+            <button type="button" data-sav-tf="yearly" class="sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Yearly</button>
+          </div>
+
+          <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
+              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
+              <g id="sav-donut-arcs-group"></g>
+            </svg>
+            <div id="sav-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+              <span class="text-[9px] font-bold uppercase text-lavender-500">Net</span>
+              <span id="sav-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[96px]">₱0.00</span>
+            </div>
+          </div>
+          <div id="sav-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
+        </div>
+
+        <!-- Savings 2027 Monthly Summary -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary (2027)</h3>
+          <div id="sav-monthly-summary-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 4: EXPENSES (Daily Labeled Spending Tracker)                -->
+      <!-- =============================================================== -->
+      <section id="tab-expenses" class="hidden space-y-4">
+
+        <!-- Expense Hero Card -->
+        <div class="bg-pastel-expense rounded-[28px] p-5 text-white shadow-card relative overflow-hidden">
+          <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/15 blur-sm pointer-events-none"></div>
+
+          <div class="relative flex items-center justify-between mb-3">
+            <button id="exp-prev-day" type="button" class="w-8 h-8 rounded-full bg-white/25 text-white font-black hover:bg-white/35 transition">‹</button>
+            <div class="text-center">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-white/85">Daily Expenses</p>
+              <p id="exp-date-label" class="font-display text-sm font-black">Fri, Jan 1, 2027</p>
+            </div>
+            <button id="exp-next-day" type="button" class="w-8 h-8 rounded-full bg-white/25 text-white font-black hover:bg-white/35 transition">›</button>
+          </div>
+
+          <div class="relative grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Spent This Day</p>
+              <p id="exp-day-total" class="font-display text-lg font-black truncate">₱0.00</p>
+            </div>
+            <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
+              <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">This Month</p>
+              <p id="exp-month-total" class="font-display text-lg font-black truncate">₱0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expenses Remaining Budget Chart -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Expenses vs Budget</h3>
+            <span id="exp-chart-badge" class="text-[10px] font-extrabold text-blush-500 bg-blush-50 px-2.5 py-0.5 rounded-full">0% spent</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-lavender-100 overflow-hidden">
+            <div id="exp-chart-bar" class="h-full rounded-full bg-gradient-to-r from-blush-300 via-blush-400 to-lavender-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-blush-500">Spent: <span id="exp-chart-spent-lbl">₱0.00</span></span>
+            <span id="exp-chart-rem-lbl" class="text-lavender-700">Left: ₱0.00</span>
+          </div>
+        </div>
+
+        <!-- Add Expense Form -->
+        <form id="expense-form" class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Add Expense</h3>
+            <span id="exp-lock-badge" class="hidden text-[10px] font-extrabold text-lavender-600 bg-lavender-100 px-2.5 py-0.5 rounded-full">🔒 Read-only</span>
+          </div>
+
+          <div class="relative">
+            <span class="currency-sym absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-black text-blush-400">₱</span>
+            <input id="exp-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required
+              class="w-full pl-9 pr-4 py-3 rounded-2xl bg-blush-50/70 border border-blush-200 text-lavender-900 font-display font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
+
+          <div>
+            <input id="exp-note-input" type="text" maxlength="40" placeholder="What did you buy / spend on? (Required)" required
+              class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-semibold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            <p id="exp-others-hint" class="hidden text-[10px] font-bold text-lavender-600 mt-1 px-1">Specify what this expense is (e.g., load, gift, medicine).</p>
+          </div>
+
+          <!-- Category Chips -->
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Category</p>
+            <div id="exp-category-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Transportation Sub-Chips (shown only when Transportation selected) -->
+          <div id="exp-transport-wrap" class="hidden">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Ride Type</p>
+            <div id="exp-transport-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <button id="exp-submit-btn" type="submit"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 via-purple-400 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition disabled:opacity-50">
+            + Log Expense
+          </button>
+        </form>
+
+        <!-- Selected Day Expense List -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">Items Logged This Day</h3>
+          <div id="exp-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Expenses Donut Graph -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Expenses Graph</h3>
+            <div class="flex items-center gap-1">
+              <button id="exp-graph-prev" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">‹</button>
+              <span id="exp-graph-period-label" class="text-[10px] font-extrabold text-lavender-700 min-w-[66px] text-center">Jan 2027</span>
+              <button id="exp-graph-next" type="button" class="w-6 h-6 rounded-full bg-lavender-100 text-lavender-700 text-xs font-black">›</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 bg-lavender-100/80 p-1 rounded-2xl">
+            <button type="button" data-exp-tf="daily" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Daily</button>
+            <button type="button" data-exp-tf="weekly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Weekly</button>
+            <button type="button" data-exp-tf="monthly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition">Monthly</button>
+            <button type="button" data-exp-tf="yearly" class="exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition">Yearly</button>
+          </div>
+
+          <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
+              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
+              <g id="exp-donut-arcs-group"></g>
+            </svg>
+            <div id="exp-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+              <span class="text-[9px] font-bold uppercase text-lavender-500">Total</span>
+              <span id="exp-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[96px]">₱0.00</span>
+            </div>
+          </div>
+          <div id="exp-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
+        </div>
+
+        <!-- Expenses 2027 Monthly Summary -->
+        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
+          <h3 class="font-display text-sm font-black text-lavender-900">Monthly Summary (2027)</h3>
+          <div id="exp-monthly-summary-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Tabs) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 px-3 pb-3 pt-1">
+      <div class="bg-white/95 backdrop-blur-md rounded-[26px] p-1.5 shadow-nav border border-lavender-200/80 grid grid-cols-4 gap-1">
+        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-lavender-100 text-lavender-800 transition">
+          <span class="text-lg leading-none">🏠</span>
+          <span class="text-[10px] font-extrabold mt-1">Home</span>
+        </button>
+        <button type="button" data-tab="budget" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-lavender-500 hover:bg-lavender-50 transition">
+          <span class="text-lg leading-none">💰</span>
+          <span class="text-[10px] font-extrabold mt-1">Budget</span>
+        </button>
+        <button type="button" data-tab="savings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-lavender-500 hover:bg-lavender-50 transition">
+          <span class="text-lg leading-none">🐷</span>
+          <span class="text-[10px] font-extrabold mt-1">Savings</span>
+        </button>
+        <button type="button" data-tab="expenses" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-lavender-500 hover:bg-lavender-50 transition">
+          <span class="text-lg leading-none">💸</span>
+          <span class="text-[10px] font-extrabold mt-1">Expenses</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: WELCOME SETUP / PROFILE                                    -->
+  <!-- =================================================================== -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sheet-up bg-[#FAF7FF] w-full max-w-[390px] max-h-[90vh] rounded-[30px] shadow-2xl border border-lavender-200 overflow-hidden flex flex-col">
+      <!-- Header Banner -->
+      <div class="bg-pastel-hero p-5 text-white relative">
+        <button id="close-setup-btn" type="button" class="hidden absolute top-4 right-4 w-7 h-7 rounded-full bg-white/25 text-white font-bold text-sm">✕</button>
+        <span class="text-2xl">🐷💜</span>
+        <h2 class="font-display text-xl font-black mt-1">Welcome to W.Save</h2>
+        <p class="text-[11px] font-semibold text-white/85">Personalize your pastel 2027 money tracker.</p>
+      </div>
+
+      <!-- Scrollable Body -->
+      <form id="setup-form" class="p-4 space-y-4 overflow-y-auto no-scrollbar">
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Your Name</label>
+          <input id="setup-name" type="text" maxlength="24" placeholder="e.g., Wendy" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-lavender-50 border border-lavender-200 text-sm font-bold text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Currency</label>
+          <div id="setup-currency-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Language</label>
+          <div id="setup-language-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Transportation You Use</label>
+          <div id="setup-transport-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2">
+          <label class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600">Spending Categories</label>
+          <div id="setup-category-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
+          Save & Start W.Save ✨
+        </button>
+
+        <!-- Data Backup (Export / Import JSON) -->
+        <div class="pt-2 border-t border-lavender-200/70 space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-600 text-center">Data Backup (Offline Safe)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="export-data-btn" type="button"
+              class="py-2 rounded-xl bg-lavender-100 text-lavender-800 text-[11px] font-extrabold hover:bg-lavender-200 active:scale-95 transition">
+              ⬇ Export Backup
+            </button>
+            <label class="py-2 rounded-xl bg-blush-50 border border-blush-200 text-blush-500 text-[11px] font-extrabold text-center cursor-pointer hover:bg-blush-100 active:scale-95 transition">
+              ⬆ Import Backup
+              <input id="import-data-input" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: SAVINGS DAY MODAL (Add Saving + / Deduct -)                -->
+  <!-- =================================================================== -->
+  <div id="day-modal" class="hidden fixed inset-0 z-50 bg-lavender-900/40 backdrop-blur-sm flex items-end justify-center p-3">
+    <div class="sheet-up bg-white w-full max-w-[410px] rounded-[28px] p-5 shadow-2xl border border-lavender-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="modal-date-label" class="font-display text-base font-black text-lavender-900">Jan 1, 2027</p>
+          <p id="modal-lock-note" class="text-[10px] font-bold text-lavender-500">Tap to add or deduct savings</p>
+        </div>
+        <button id="close-day-modal" type="button" class="w-8 h-8 rounded-full bg-lavender-100 text-lavender-700 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div id="modal-form-wrap" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-lavender-100 p-1 rounded-2xl">
+          <button id="mode-save-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-white text-lavender-800 shadow-sm transition">+ Add Saving</button>
+          <button id="mode-deduct-btn" type="button" class="py-2 rounded-xl text-xs font-extrabold text-lavender-600 transition">- Deduct / Buy</button>
+        </div>
+
+        <form id="saving-form" class="space-y-2.5">
+          <div class="relative">
+            <span class="currency-sym absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-black text-lavender-500">₱</span>
+            <input id="saving-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required
+              class="w-full pl-9 pr-4 py-3 rounded-2xl bg-lavender-50 border border-lavender-200 font-display font-extrabold text-base text-lavender-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
+          <input id="saving-note-input" type="text" maxlength="40" placeholder="Optional note (e.g., Extra coin, milk tea)"
+            class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-semibold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          <button id="saving-submit-btn" type="submit"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 to-lavender-600 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">
+            Save to Piggy Bank 🐷
+          </button>
+        </form>
+      </div>
+
+      <!-- Existing Entries for Selected Day -->
+      <div class="space-y-2">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Entries on this day</p>
+        <div id="modal-entries-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-lavender-900 text-white text-xs font-extrabold shadow-lg pointer-events-none whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & STATE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      profile: 'wsave_profile_v1',
+      budget: 'wsave_budget_v1',
+      savings: 'wsave_savings_v1',
+      expenses: 'wsave_expenses_v1',
+    };
+
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const CURRENCIES = [
+      { code: 'PHP', sym: '₱', label: 'PHP ₱' },
+      { code: 'USD', sym: '$', label: 'USD $' },
+      { code: 'EUR', sym: '€', label: 'EUR €' },
+      { code: 'JPY', sym: '¥', label: 'JPY ¥' },
+      { code: 'KRW', sym: '₩', label: 'KRW ₩' },
+      { code: 'SGD', sym: 'S$', label: 'SGD S$' },
+    ];
+
+    const LANGUAGES = ['English', 'Taglish', 'Filipino'];
+
+    const BUDGET_SOURCES = [
+      { id: 'allowance', label: 'Allowance', icon: '💵', color: '#9D6EEB' },
+      { id: 'scholarship', label: 'Scholarship', icon: '🎓', color: '#7C3AED' },
+      { id: 'extra', label: 'Extra', icon: '✨', color: '#C084FC' },
+      { id: 'other', label: 'Other Fund', icon: '🎁', color: '#E7619D' },
+    ];
+
+    const TRANSPORT_OPTIONS = [
+      { id: 'jeepney', label: 'Jeepney', icon: '🚐' },
+      { id: 'bus', label: 'Bus', icon: '🚌' },
+      { id: 'train', label: 'MRT/LRT', icon: '🚆' },
+      { id: 'grab', label: 'Grab/Angkas', icon: '🛵' },
+      { id: 'tricycle', label: 'Tricycle', icon: '🛺' },
+      { id: 'car', label: 'Car/Gas', icon: '🚗' },
+    ];
+
+    const CATEGORY_OPTIONS = [
+      { id: 'food', label: 'Food', icon: '🍔', color: '#F472B6' },
+      { id: 'groceries', label: 'Groceries', icon: '🛒', color: '#A78BFA' },
+      { id: 'shopping', label: 'Shopping', icon: '🛍️', color: '#C084FC' },
+      { id: 'online', label: 'Online Shop', icon: '📦', color: '#E879F9' },
+      { id: 'transport', label: 'Transpo', icon: '🚌', color: '#818CF8' },
+      { id: 'others', label: 'Others', icon: '💸', color: '#FB7185' },
+    ];
+
+    let profile = {
+      name: '',
+      currency: 'PHP',
+      language: 'Taglish',
+      transports: ['jeepney', 'grab'],
+      categories: ['food', 'groceries', 'shopping', 'online', 'transport', 'others'],
+    };
+
+    let budgetData = [];
+    let savingsData = {};
+    let expensesData = {};
+
+    let currentTab = 'home';
+    let currentMonth = 0;
+    let homeSummaryMonth = 0;
+    let selectedModalDate = '2027-01-01';
+    let modalMode = 'save';
+    let selectedExpenseDate = '2027-01-01';
+    let selectedBudgetSource = 'allowance';
+    let selectedExpCategory = 'food';
+    let selectedExpTransport = 'jeepney';
+
+    let savGraphTF = 'monthly';
+    let savGraphAnchorDate = '2027-01-01';
+    let expGraphTF = 'monthly';
+    let expGraphAnchorDate = '2027-01-01';
+
+    let draftCurrency = 'PHP';
+    let draftLanguage = 'Taglish';
+    let draftTransports = [];
+    let draftCategories = [];
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getCurrencySym() {
+      const found = CURRENCIES.find(c => c.code === profile.currency);
+      return found ? found.sym : '₱';
+    }
+
+    function formatPeso(val) {
+      const num = Math.round((Number(val) || 0) * 100) / 100;
+      const sym = getCurrencySym();
+      const abs = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return num < 0 ? `-${sym}${abs}` : `${sym}${abs}`;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      // Clamp to 2027 so the app stays aligned with the 2027 calendar
+      const m = now.getFullYear() === 2027 ? now.getMonth() : 0;
+      const d = now.getFullYear() === 2027 ? now.getDate() : 1;
+      return makeDateKey(2027, m, d);
+    }
+
+    function makeDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatReadableDate(key) {
+      const dt = parseDateKey(key);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function shiftDateKey(key, deltaDays) {
+      const dt = parseDateKey(key);
+      dt.setDate(dt.getDate() + deltaDays);
+      if (dt.getFullYear() < 2027) return '2027-01-01';
+      if (dt.getFullYear() > 2027) return '2027-12-31';
+      return makeDateKey(2027, dt.getMonth(), dt.getDate());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
+        localStorage.setItem(STORAGE_KEYS.budget, JSON.stringify(budgetData));
+        localStorage.setItem(STORAGE_KEYS.savings, JSON.stringify(savingsData));
+        localStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(expensesData));
+      } catch (e) {
+        console.warn('Storage save failed', e);
+      }
+    }
+
+    function loadAll() {
+      try {
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile));
+        if (p && p.name) profile = p;
+        const b = JSON.parse(localStorage.getItem(STORAGE_KEYS.budget));
+        if (Array.isArray(b)) budgetData = b;
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.savings));
+        if (s && typeof s === 'object') savingsData = s;
+        const e = JSON.parse(localStorage.getItem(STORAGE_KEYS.expenses));
+        if (e && typeof e === 'object') expensesData = e;
+      } catch (err) {
+        console.warn('Storage load failed', err);
+      }
+    }
+
+    function getTotalBudget() {
+      return Math.round(budgetData.reduce((sum, item) => sum + Number(item.amount || 0), 0) * 100) / 100;
+    }
+
+    function getTotalAllExpenses() {
+      let total = 0;
+      Object.values(expensesData).forEach(arr => {
+        (arr || []).forEach(e => { total += Number(e.amount || 0); });
+      });
+      return Math.round(total * 100) / 100;
+    }
+
+    function getTotalPiggySaved() {
+      let total = 0;
+      Object.values(savingsData).forEach(arr => {
+        (arr || []).forEach(e => { if (e.type !== 'deduct') total += Number(e.amount || 0); });
+      });
+      return Math.round(total * 100) / 100;
+    }
+
+    function getTotalPiggyDeducted() {
+      let total = 0;
+      Object.values(savingsData).forEach(arr => {
+        (arr || []).forEach(e => { if (e.type === 'deduct') total += Number(e.amount || 0); });
+      });
+      return Math.round(total * 100) / 100;
+    }
+
+    function getTotalPiggyNet() {
+      return Math.round((getTotalPiggySaved() - getTotalPiggyDeducted()) * 100) / 100;
+    }
+
+    function getMonthTotals(monthIdx) {
+      const prefix = `2027-${String(monthIdx + 1).padStart(2, '0')}`;
+      const budget = budgetData.filter(b => (b.dateKey || '').startsWith(prefix)).reduce((s, b) => s + Number(b.amount || 0), 0);
+      let expenses = 0;
+      Object.keys(expensesData).forEach(k => {
+        if (k.startsWith(prefix)) expenses += (expensesData[k] || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+      });
+      let savingsNet = 0;
+      Object.keys(savingsData).forEach(k => {
+        if (k.startsWith(prefix)) {
+          (savingsData[k] || []).forEach(e => {
+            savingsNet += e.type === 'deduct' ? -Number(e.amount || 0) : Number(e.amount || 0);
+          });
+        }
+      });
+      return {
+        budget: Math.round(budget * 100) / 100,
+        expenses: Math.round(expenses * 100) / 100,
+        savingsNet: Math.round(savingsNet * 100) / 100,
+      };
+    }
+
+    function hasAnyRealData() {
+      return budgetData.length > 0 ||
+        Object.values(savingsData).some(a => a && a.length > 0) ||
+        Object.values(expensesData).some(a => a && a.length > 0);
+    }
+
+    // =========================================================================
+    // REUSABLE DONUT CHART WITH FLOATING CATEGORY ICONS
+    // =========================================================================
+    function drawDonutChart({ arcsGroupId, iconsLayerId, legendId, segments, total }) {
+      const arcsGroup = document.getElementById(arcsGroupId);
+      const iconsLayer = document.getElementById(iconsLayerId);
+      const legendEl = document.getElementById(legendId);
+      if (!arcsGroup || !iconsLayer || !legendEl) return;
+
+      arcsGroup.innerHTML = '';
+      iconsLayer.innerHTML = '';
+      legendEl.innerHTML = '';
+
+      if (!total || total <= 0 || segments.length === 0) {
+        legendEl.innerHTML = '<span class="text-[11px] font-bold text-lavender-400">No data yet for this period</span>';
+        return;
+      }
+
+      const r = 68;
+      const circumference = 2 * Math.PI * r;
+      let offsetPct = 0;
+
+      segments.forEach(seg => {
+        const pct = seg.amount / total;
+        const dash = pct * circumference;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '100');
+        circle.setAttribute('cy', '100');
+        circle.setAttribute('r', String(r));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', seg.color);
+        circle.setAttribute('stroke-width', '26');
+        circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+        circle.setAttribute('stroke-dashoffset', String(-offsetPct * circumference));
+        arcsGroup.appendChild(circle);
+
+        // Floating icon positioned along slice midpoint
+        if (pct >= 0.05) {
+          const midAngle = (offsetPct + pct / 2) * 2 * Math.PI - Math.PI / 2;
+          const xPct = 50 + Math.cos(midAngle) * 34;
+          const yPct = 50 + Math.sin(midAngle) * 34;
+          const badge = document.createElement('div');
+          badge.className = 'donut-floating-icon w-7 h-7 rounded-full bg-white shadow-md border border-lavender-200 flex items-center justify-center text-xs';
+          badge.style.left = `${xPct}%`;
+          badge.style.top = `${yPct}%`;
+          badge.textContent = seg.icon;
+          iconsLayer.appendChild(badge);
+        }
+
+        const pill = document.createElement('span');
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-lavender-50 border border-lavender-200/70 text-[10px] font-extrabold text-lavender-800';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${seg.color}"></span>${seg.icon} ${seg.label} ${Math.round(pct * 100)}%`;
+        legendEl.appendChild(pill);
+
+        offsetPct += pct;
+      });
+    }
+
+    // Filter date keys for daily/weekly/monthly/yearly
+    function getDateKeysInPeriod(tf, anchorKey) {
+      const dt = parseDateKey(anchorKey);
+      if (tf === 'daily') return { keys: [anchorKey], label: SHORT_MONTHS[dt.getMonth()] + ' ' + dt.getDate() };
+      if (tf === 'monthly') {
+        const prefix = `2027-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        return { prefix, label: `${SHORT_MONTHS[dt.getMonth()]} 2027` };
+      }
+      if (tf === 'yearly') return { prefix: '2027-', label: 'Full 2027' };
+      // weekly
+      const start = new Date(dt);
+      start.setDate(dt.getDate() - dt.getDay());
+      const keys = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        if (d.getFullYear() === 2027) keys.push(makeDateKey(2027, d.getMonth(), d.getDate()));
+      }
+      return { keys, label: `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} wk` };
+    }
+
+    function shiftAnchor(tf, anchorKey, dir) {
+      const dt = parseDateKey(anchorKey);
+      if (tf === 'daily') return shiftDateKey(anchorKey, dir);
+      if (tf === 'weekly') return shiftDateKey(anchorKey, dir * 7);
+      if (tf === 'monthly') {
+        const nextM = Math.max(0, Math.min(11, dt.getMonth() + dir));
+        return makeDateKey(2027, nextM, 1);
+      }
+      return anchorKey;
+    }
+
+    // =========================================================================
+    // RENDER: HOME
+    // =========================================================================
+    function renderHome() {
+      const name = profile.name || 'there';
+      document.getElementById('home-greeting').textContent = `Hi ${name}! Here's your overview`;
+      document.getElementById('profile-btn-name').textContent = profile.name || 'Profile';
+
+      const totalBudget = getTotalBudget();
+      const totalExpenses = getTotalAllExpenses();
+      const totalSavings = getTotalPiggyNet();
+      const remaining = totalBudget - totalExpenses;
+
+      document.getElementById('home-total-budget').textContent = formatPeso(totalBudget);
+      document.getElementById('home-total-expenses').textContent = formatPeso(totalExpenses);
+      const savEl = document.getElementById('home-total-savings');
+      savEl.textContent = formatPeso(totalSavings);
+      savEl.className = totalSavings < 0
+        ? 'font-display text-sm font-black mt-0.5 truncate text-rose-200'
+        : 'font-display text-sm font-black mt-0.5 truncate';
+
+      const remEl = document.getElementById('home-budget-remaining');
+      remEl.textContent = formatPeso(remaining);
+      remEl.className = remaining < 0 ? 'font-display font-black text-rose-200' : 'font-display font-black';
+
+      const remPct = totalBudget > 0 ? Math.max(0, Math.min(100, Math.round((remaining / totalBudget) * 100))) : 0;
+      document.getElementById('home-remaining-bar').style.width = `${remPct}%`;
+      document.getElementById('home-remaining-pct').textContent = totalBudget > 0 ? `${remPct}% left` : '0% left';
+      document.getElementById('home-remaining-note').textContent = totalBudget > 0
+        ? (remaining < 0 ? 'Over budget — slow down gently 💜' : 'Doing great, keep tracking!')
+        : 'Add your allowance or funds in the Budget tab.';
+
+      const maxVal = Math.max(totalBudget, totalExpenses, Math.max(0, totalSavings), 1);
+      document.getElementById('home-bar-budget-lbl').textContent = formatPeso(totalBudget);
+      document.getElementById('home-bar-expenses-lbl').textContent = formatPeso(totalExpenses);
+      document.getElementById('home-bar-savings-lbl').textContent = formatPeso(totalSavings);
+      document.getElementById('home-bar-budget').style.width = `${totalBudget > 0 ? Math.max(5, (totalBudget / maxVal) * 100) : 0}%`;
+      document.getElementById('home-bar-expenses').style.width = `${totalExpenses > 0 ? Math.max(5, (totalExpenses / maxVal) * 100) : 0}%`;
+      document.getElementById('home-bar-savings').style.width = `${totalSavings > 0 ? Math.max(5, (totalSavings / maxVal) * 100) : 0}%`;
+
+      const segments = [];
+      if (totalExpenses > 0) segments.push({ id: 'exp', label: 'Expenses', icon: '💸', color: '#F472B6', amount: totalExpenses });
+      if (totalSavings > 0) segments.push({ id: 'sav', label: 'Savings', icon: '🐷', color: '#9D6EEB', amount: totalSavings });
+      const unspent = Math.max(0, totalBudget - totalExpenses - Math.max(0, totalSavings));
+      if (unspent > 0) segments.push({ id: 'rem', label: 'Leftover', icon: '💰', color: '#C4B5FD', amount: unspent });
+      const donutTotal = segments.reduce((s, x) => s + x.amount, 0);
+
+      document.getElementById('home-donut-center').textContent = formatPeso(totalBudget > 0 ? totalBudget : donutTotal);
+      drawDonutChart({
+        arcsGroupId: 'home-donut-arcs-group',
+        iconsLayerId: 'home-donut-floating-icons',
+        legendId: 'home-donut-legend',
+        segments,
+        total: donutTotal,
+      });
+
+      document.getElementById('sample-data-wrap').classList.toggle('hidden', hasAnyRealData());
+      renderHomeMonthlySummary();
+    }
+
+    function renderHomeMonthlySummary() {
+      document.getElementById('home-ms-label').textContent = `${SHORT_MONTHS[homeSummaryMonth]} 2027`;
+      const { budget, expenses, savingsNet } = getMonthTotals(homeSummaryMonth);
+      document.getElementById('home-ms-budget').textContent = formatPeso(budget);
+      document.getElementById('home-ms-spent').textContent = formatPeso(expenses);
+      const savEl = document.getElementById('home-ms-savings');
+      savEl.textContent = formatPeso(savingsNet);
+      savEl.className = savingsNet < 0
+        ? 'font-display text-xs font-black text-rose-500 mt-0.5 truncate'
+        : 'font-display text-xs font-black text-lavender-700 mt-0.5 truncate';
+    }
+
+    // =========================================================================
+    // RENDER: BUDGET
+    // =========================================================================
+    function renderBudget() {
+      const chipsWrap = document.getElementById('bud-source-chips');
+      chipsWrap.innerHTML = '';
+      BUDGET_SOURCES.forEach(src => {
+        const active = src.id === selectedBudgetSource;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'py-2 px-3 rounded-2xl border border-lavender-400 bg-lavender-100 text-lavender-900 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition'
+          : 'py-2 px-3 rounded-2xl border border-lavender-200 bg-lavender-50 text-lavender-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-lavender-100/70 transition';
+        btn.textContent = `${src.icon} ${src.label}`;
+        btn.addEventListener('click', () => { selectedBudgetSource = src.id; renderBudget(); });
+        chipsWrap.appendChild(btn);
+      });
+
+      const totalBudget = getTotalBudget();
+      const totalSpent = getTotalAllExpenses();
+      const remaining = totalBudget - totalSpent;
+
+      document.getElementById('bud-total-display').textContent = formatPeso(totalBudget);
+      document.getElementById('bud-spent-sub').textContent = formatPeso(totalSpent);
+      document.getElementById('bud-remaining-sub').textContent = formatPeso(remaining);
+      document.getElementById('bud-entry-count').textContent = `${budgetData.length} ${budgetData.length === 1 ? 'entry' : 'entries'}`;
+
+      const usedPct = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+      const remPct = totalBudget > 0 ? Math.max(0, 100 - usedPct) : 0;
+      const pctBadge = document.getElementById('bud-chart-pct');
+      pctBadge.textContent = remaining < 0 ? 'Over budget' : `${usedPct}% used`;
+      pctBadge.className = remaining < 0
+        ? 'text-[10px] font-extrabold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full'
+        : 'text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full';
+      document.getElementById('bud-chart-spent-bar').style.width = `${totalBudget > 0 ? usedPct : (totalSpent > 0 ? 100 : 0)}%`;
+      document.getElementById('bud-chart-rem-bar').style.width = `${remPct}%`;
+      document.getElementById('bud-chart-spent-lbl').textContent = formatPeso(totalSpent);
+      document.getElementById('bud-chart-rem-lbl').textContent = formatPeso(remaining);
+
+      // Breakdown by source
+      const breakdownEl = document.getElementById('bud-source-breakdown');
+      breakdownEl.innerHTML = '';
+      BUDGET_SOURCES.forEach(src => {
+        const sum = budgetData.filter(b => b.source === src.id).reduce((s, b) => s + Number(b.amount || 0), 0);
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-lavender-50 border border-lavender-200/60 p-2.5';
+        card.innerHTML = `<p class="text-[10px] font-bold text-lavender-600">${src.icon} ${src.label}</p><p class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate">${formatPeso(sum)}</p>`;
+        breakdownEl.appendChild(card);
+      });
+
+      // History list
+      const listEl = document.getElementById('bud-list');
+      listEl.innerHTML = '';
+      if (budgetData.length === 0) {
+        listEl.innerHTML = '<p class="text-center text-xs font-semibold text-lavender-400 py-3">No funds added yet 💜</p>';
+      } else {
+        [...budgetData].reverse().forEach(item => {
+          const src = BUDGET_SOURCES.find(s => s.id === item.source) || BUDGET_SOURCES[3];
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-lavender-50 border border-lavender-200/60';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-lavender-900 truncate">${src.icon} ${item.note || src.label}</p>
+              <p class="text-[10px] font-bold text-lavender-500">${src.label} • ${item.dateKey}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-display text-xs font-black text-lavender-700">+${formatPeso(item.amount)}</span>
+            </div>
+          `;
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-[10px] text-lavender-400 hover:text-rose-500 font-black px-1.5';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            budgetData = budgetData.filter(b => b.id !== item.id);
+            saveAll();
+            renderAll();
+            showToast('Removed fund entry');
+          });
+          row.querySelector('div:last-child').appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      // Monthly summary
+      const msWrap = document.getElementById('bud-monthly-summary-list');
+      msWrap.innerHTML = '';
+      SHORT_MONTHS.forEach((m, idx) => {
+        const { budget, expenses } = getMonthTotals(idx);
+        const rem = budget - expenses;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-lavender-50 text-[11px] font-bold';
+        row.innerHTML = `
+          <span class="text-lavender-900 w-10">${m}</span>
+          <span class="text-lavender-700">In: ${formatPeso(budget)}</span>
+          <span class="${rem < 0 ? 'text-rose-500' : 'text-lavender-600'}">Left: ${formatPeso(rem)}</span>
+        `;
+        msWrap.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // RENDER: SAVINGS & 2027 CALENDAR
+    // =========================================================================
+    function renderSavingsTotals() {
+      const saved = getTotalPiggySaved();
+      const deducted = getTotalPiggyDeducted();
+      const net = Math.round((saved - deducted) * 100) / 100;
+      const visualNet = Math.max(0, net);
+
+      const totalEl = document.getElementById('piggy-total-display');
+      totalEl.textContent = formatPeso(net);
+      totalEl.className = net < 0
+        ? 'relative font-display text-3xl font-black tracking-tight mt-1 text-rose-200'
+        : 'relative font-display text-3xl font-black tracking-tight mt-1';
+      document.getElementById('piggy-saved-sub').textContent = formatPeso(saved);
+      document.getElementById('piggy-deducted-sub').textContent = formatPeso(deducted);
+
+      const sumSD = saved + deducted;
+      const savedPct = sumSD > 0 ? Math.round((saved / sumSD) * 100) : 0;
+      const deductPct = sumSD > 0 ? 100 - savedPct : 0;
+      document.getElementById('sav-chart-saved-bar').style.width = `${savedPct}%`;
+      document.getElementById('sav-chart-deduct-bar').style.width = `${deductPct}%`;
+      document.getElementById('sav-chart-saved-lbl').textContent = formatPeso(saved);
+      document.getElementById('sav-chart-deduct-lbl').textContent = formatPeso(deducted);
+
+      const netBadge = document.getElementById('sav-net-badge');
+      netBadge.textContent = `Net: ${formatPeso(net)}`;
+      netBadge.className = net < 0
+        ? 'text-[10px] font-extrabold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full'
+        : 'text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full';
+
+      // Zero-pressure curved fill & growth
+      const ratio = visualNet <= 0 ? 0 : Math.min(1, Math.log10(visualNet + 1) / Math.log10(10001));
+      const fillY = 82 - ratio * 56;
+      document.getElementById('piggy-fill-level').style.transform = `translateY(${fillY.toFixed(1)}px)`;
+      const scale = 0.76 + ratio * 0.42;
+      document.getElementById('piggy-grow-wrap').style.transform = `scale(${scale.toFixed(2)})`;
+
+      const badge = document.getElementById('piggy-growth-badge');
+      if (net < 0) badge.textContent = 'Negative balance • Save gently to bounce back!';
+      else if (net === 0) badge.textContent = 'Baby Piggy • Tap Today to save!';
+      else if (net < 500) badge.textContent = 'Sprouting Piggy • Keep going!';
+      else if (net < 2000) badge.textContent = 'Happy Piggy • Growing strong!';
+      else if (net < 5000) badge.textContent = 'Chonky Piggy • So proud!';
+      else badge.textContent = 'Queen Piggy • Amazing ipon!';
+    }
+
+    function renderMonthPills() {
+      const wrap = document.getElementById('month-pills');
+      wrap.innerHTML = '';
+      SHORT_MONTHS.forEach((m, idx) => {
+        const active = idx === currentMonth;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'shrink-0 px-3 py-1 rounded-full bg-lavender-500 text-white text-[10px] font-extrabold shadow-sm'
+          : 'shrink-0 px-3 py-1 rounded-full bg-lavender-100 text-lavender-600 text-[10px] font-bold hover:bg-lavender-200';
+        btn.textContent = m;
+        btn.addEventListener('click', () => {
+          currentMonth = idx;
+          renderMonthPills();
+          renderCalendar();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[currentMonth]} 2027`;
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(2027, currentMonth, 1).getDay();
+      const daysInMonth = new Date(2027, currentMonth + 1, 0).getDate();
+      const todayKey = getTodayKey();
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = makeDateKey(2027, currentMonth, d);
+        const entries = savingsData[key] || [];
+        const net = entries.reduce((s, e) => s + (e.type === 'deduct' ? -Number(e.amount || 0) : Number(e.amount || 0)), 0);
+        const isToday = key === todayKey;
+        const isPast = key < todayKey;
+        const isFuture = key > todayKey;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'relative h-12 rounded-2xl flex flex-col items-center justify-center p-0.5 transition border text-[11px] font-extrabold ';
+        if (isToday) {
+          cls += 'bg-gradient-to-br from-lavender-400 to-lavender-600 text-white border-lavender-500 shadow-soft';
+        } else if (net < 0) {
+          cls += 'bg-rose-50 text-rose-600 border-rose-200';
+        } else if (net > 0) {
+          cls += 'bg-lavender-100 text-lavender-800 border-lavender-200';
+        } else if (isFuture) {
+          cls += 'bg-lavender-50/40 text-lavender-300 border-transparent';
+        } else {
+          cls += 'bg-lavender-50 text-lavender-600 border-lavender-100';
+        }
+        btn.className = cls;
+
+        btn.innerHTML = `
+          <span>${d}</span>
+          ${entries.length > 0 ? `<span class="text-[8px] leading-none mt-0.5 truncate max-w-full ${isToday ? 'text-white/95' : (net < 0 ? 'text-rose-500' : 'text-lavender-600')}">${net < 0 ? '-' : ''}${getCurrencySym()}${Math.abs(Math.round(net))}</span>` : ''}
+          ${isPast ? '<span class="absolute top-0.5 right-0.5 text-[7px] opacity-60">🔒</span>' : ''}
+        `;
+        btn.addEventListener('click', () => openDayModal(key));
+        grid.appendChild(btn);
+      }
+    }
+
+    function openDayModal(key) {
+      selectedModalDate = key;
+      const isToday = key === getTodayKey();
+      document.getElementById('modal-date-label').textContent = formatReadableDate(key);
+      document.getElementById('modal-lock-note').textContent = isToday
+        ? 'Today is open — save or deduct any amount!'
+        : (key < getTodayKey() ? '🔒 Locked past day (read-only)' : '🔒 Future day (wait until it arrives)');
+      document.getElementById('modal-form-wrap').classList.toggle('hidden', !isToday);
+      renderModalEntries();
+      document.getElementById('day-modal').classList.remove('hidden');
+    }
+
+    function setModalMode(mode) {
+      modalMode = mode;
+      const saveBtn = document.getElementById('mode-save-btn');
+      const dedBtn = document.getElementById('mode-deduct-btn');
+      const submitBtn = document.getElementById('saving-submit-btn');
+      if (mode === 'save') {
+        saveBtn.className = 'py-2 rounded-xl text-xs font-extrabold bg-white text-lavender-800 shadow-sm transition';
+        dedBtn.className = 'py-2 rounded-xl text-xs font-extrabold text-lavender-600 transition';
+        submitBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-400 to-lavender-600 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition';
+        submitBtn.textContent = 'Save to Piggy Bank 🐷';
+      } else {
+        dedBtn.className = 'py-2 rounded-xl text-xs font-extrabold bg-white text-rose-500 shadow-sm transition';
+        saveBtn.className = 'py-2 rounded-xl text-xs font-extrabold text-lavender-600 transition';
+        submitBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-blush-400 to-rose-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition';
+        submitBtn.textContent = 'Deduct from Piggy Bank';
+      }
+    }
+
+    function renderModalEntries() {
+      const list = document.getElementById('modal-entries-list');
+      const entries = savingsData[selectedModalDate] || [];
+      const isToday = selectedModalDate === getTodayKey();
+      list.innerHTML = '';
+      if (entries.length === 0) {
+        list.innerHTML = '<p class="text-center text-xs font-semibold text-lavender-400 py-2">No entries on this day</p>';
+        return;
+      }
+      entries.forEach(e => {
+        const isDed = e.type === 'deduct';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-lavender-50 border border-lavender-200/60 text-xs font-bold';
+        row.innerHTML = `
+          <span class="truncate text-lavender-800">${isDed ? '➖' : '➕'} ${e.note || (isDed ? 'Deducted' : 'Saved')}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="${isDed ? 'text-rose-500' : 'text-lavender-700'}">${isDed ? '-' : '+'}${formatPeso(e.amount)}</span>
+          </div>
+        `;
+        if (isToday) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'text-lavender-400 hover:text-rose-500 font-black';
+          del.textContent = '✕';
+          del.addEventListener('click', () => {
+            savingsData[selectedModalDate] = entries.filter(x => x.id !== e.id);
+            saveAll();
+            renderModalEntries();
+            renderAll();
+          });
+          row.querySelector('div').appendChild(del);
+        }
+        list.appendChild(row);
+      });
+    }
+
+    function renderSavingsGraph() {
+      const { keys, prefix, label } = getDateKeysInPeriod(savGraphTF, savGraphAnchorDate);
+      document.getElementById('sav-graph-period-label').textContent = label;
+      let saved = 0, deducted = 0;
+      Object.keys(savingsData).forEach(k => {
+        const match = keys ? keys.includes(k) : k.startsWith(prefix);
+        if (!match) return;
+        (savingsData[k] || []).forEach(e => {
+          if (e.type === 'deduct') deducted += Number(e.amount || 0);
+          else saved += Number(e.amount || 0);
+        });
+      });
+      const net = saved - deducted;
+      document.getElementById('sav-donut-center').textContent = formatPeso(net);
+      const segments = [];
+      if (saved > 0) segments.push({ id: 'saved', label: 'Saved', icon: '🐷', color: '#9D6EEB', amount: saved });
+      if (deducted > 0) segments.push({ id: 'ded', label: 'Deducted', icon: '🛍️', color: '#F472B6', amount: deducted });
+      drawDonutChart({
+        arcsGroupId: 'sav-donut-arcs-group',
+        iconsLayerId: 'sav-donut-floating-icons',
+        legendId: 'sav-donut-legend',
+        segments,
+        total: saved + deducted,
+      });
+
+      const msWrap = document.getElementById('sav-monthly-summary-list');
+      msWrap.innerHTML = '';
+      SHORT_MONTHS.forEach((m, idx) => {
+        const { savingsNet } = getMonthTotals(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl bg-lavender-50 text-[11px] font-bold hover:bg-lavender-100 transition';
+        btn.innerHTML = `<span class="text-lavender-900">${MONTH_NAMES[idx]} 2027</span><span class="${savingsNet < 0 ? 'text-rose-500' : 'text-lavender-700'}">${formatPeso(savingsNet)}</span>`;
+        btn.addEventListener('click', () => {
+          currentMonth = idx;
+          renderMonthPills();
+          renderCalendar();
+        });
+        msWrap.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // RENDER: EXPENSES
+    // =========================================================================
+    function renderExpenses() {
+      const todayKey = getTodayKey();
+      const isToday = selectedExpenseDate === todayKey;
+
+      document.getElementById('exp-date-label').textContent = formatReadableDate(selectedExpenseDate);
+      document.getElementById('exp-lock-badge').classList.toggle('hidden', isToday);
+      document.getElementById('exp-amount-input').disabled = !isToday;
+      document.getElementById('exp-note-input').disabled = !isToday;
+      document.getElementById('exp-submit-btn').disabled = !isToday;
+
+      // Category chips
+      const catWrap = document.getElementById('exp-category-chips');
+      catWrap.innerHTML = '';
+      const activeCats = CATEGORY_OPTIONS.filter(c => profile.categories.includes(c.id) || c.id === 'others');
+      activeCats.forEach(cat => {
+        const active = cat.id === selectedExpCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full bg-lavender-500 text-white text-[11px] font-extrabold shadow-sm transition'
+          : 'px-3 py-1.5 rounded-full bg-lavender-100 text-lavender-700 text-[11px] font-bold hover:bg-lavender-200 transition';
+        btn.textContent = `${cat.icon} ${cat.label}`;
+        btn.addEventListener('click', () => { selectedExpCategory = cat.id; renderExpenses(); });
+        catWrap.appendChild(btn);
+      });
+
+      document.getElementById('exp-others-hint').classList.toggle('hidden', selectedExpCategory !== 'others');
+      document.getElementById('exp-transport-wrap').classList.toggle('hidden', selectedExpCategory !== 'transport');
+
+      if (selectedExpCategory === 'transport') {
+        const tWrap = document.getElementById('exp-transport-chips');
+        tWrap.innerHTML = '';
+        const rides = TRANSPORT_OPTIONS.filter(t => profile.transports.includes(t.id));
+        (rides.length ? rides : TRANSPORT_OPTIONS).forEach(t => {
+          const active = t.id === selectedExpTransport;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-full bg-lavender-200 text-lavender-900 border border-lavender-400 text-[10px] font-extrabold'
+            : 'px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-600 border border-lavender-200 text-[10px] font-bold';
+          btn.textContent = `${t.icon} ${t.label}`;
+          btn.addEventListener('click', () => { selectedExpTransport = t.id; renderExpenses(); });
+          tWrap.appendChild(btn);
+        });
+      }
+
+      const dayEntries = expensesData[selectedExpenseDate] || [];
+      const dayTotal = dayEntries.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const monthIdx = Number(selectedExpenseDate.slice(5, 7)) - 1;
+      const monthTotal = getMonthTotals(monthIdx).expenses;
+
+      document.getElementById('exp-day-total').textContent = formatPeso(dayTotal);
+      document.getElementById('exp-month-total').textContent = formatPeso(monthTotal);
+
+      const totalBudget = getTotalBudget();
+      const allSpent = getTotalAllExpenses();
+      const remBudget = totalBudget - allSpent;
+      const pctSpent = totalBudget > 0 ? Math.min(100, Math.round((allSpent / totalBudget) * 100)) : 0;
+      document.getElementById('exp-chart-badge').textContent = totalBudget > 0 ? (remBudget < 0 ? 'Over budget' : `${pctSpent}% spent`) : 'No budget yet';
+      document.getElementById('exp-chart-bar').style.width = `${totalBudget > 0 ? pctSpent : (allSpent > 0 ? 100 : 0)}%`;
+      document.getElementById('exp-chart-spent-lbl').textContent = formatPeso(allSpent);
+      const remLbl = document.getElementById('exp-chart-rem-lbl');
+      remLbl.textContent = `Left: ${formatPeso(remBudget)}`;
+      remLbl.className = remBudget < 0 ? 'text-rose-500' : 'text-lavender-700';
+
+      const listEl = document.getElementById('exp-list');
+      listEl.innerHTML = '';
+      if (dayEntries.length === 0) {
+        listEl.innerHTML = '<p class="text-center text-xs font-semibold text-lavender-400 py-3">No expenses logged for this day 🌸</p>';
+      } else {
+        dayEntries.forEach(item => {
+          const cat = CATEGORY_OPTIONS.find(c => c.id === item.category) || CATEGORY_OPTIONS[5];
+          const ride = item.transportType ? TRANSPORT_OPTIONS.find(t => t.id === item.transportType) : null;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-blush-50/70 border border-blush-200/60';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-lavender-900 truncate">${ride ? ride.icon : cat.icon} ${item.note}</p>
+              <p class="text-[10px] font-bold text-lavender-500">${cat.label}${ride ? ' • ' + ride.label : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-display text-xs font-black text-blush-500">${formatPeso(item.amount)}</span>
+            </div>
+          `;
+          if (isToday) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'text-[10px] text-lavender-400 hover:text-rose-500 font-black px-1';
+            del.textContent = '✕';
+            del.addEventListener('click', () => {
+              expensesData[selectedExpenseDate] = dayEntries.filter(x => x.id !== item.id);
+              saveAll();
+              renderAll();
+              showToast('Removed expense');
+            });
+            row.querySelector('div:last-child').appendChild(del);
+          }
+          listEl.appendChild(row);
+        });
+      }
+
+      renderExpensesGraph();
+    }
+
+    function renderExpensesGraph() {
+      const { keys, prefix, label } = getDateKeysInPeriod(expGraphTF, expGraphAnchorDate);
+      document.getElementById('exp-graph-period-label').textContent = label;
+      const totals = {};
+      let grand = 0;
+      Object.keys(expensesData).forEach(k => {
+        const match = keys ? keys.includes(k) : k.startsWith(prefix);
+        if (!match) return;
+        (expensesData[k] || []).forEach(e => {
+          totals[e.category] = (totals[e.category] || 0) + Number(e.amount || 0);
+          grand += Number(e.amount || 0);
+        });
+      });
+
+      document.getElementById('exp-donut-center').textContent = formatPeso(grand);
+      const segments = CATEGORY_OPTIONS
+        .filter(c => totals[c.id] > 0)
+        .map(c => ({ id: c.id, label: c.label, icon: c.icon, color: c.color, amount: totals[c.id] }));
+      drawDonutChart({
+        arcsGroupId: 'exp-donut-arcs-group',
+        iconsLayerId: 'exp-donut-floating-icons',
+        legendId: 'exp-donut-legend',
+        segments,
+        total: grand,
+      });
+
+      const msWrap = document.getElementById('exp-monthly-summary-list');
+      msWrap.innerHTML = '';
+      SHORT_MONTHS.forEach((m, idx) => {
+        const { expenses } = getMonthTotals(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl bg-lavender-50 text-[11px] font-bold hover:bg-blush-50 transition';
+        btn.innerHTML = `<span class="text-lavender-900">${MONTH_NAMES[idx]} 2027</span><span class="text-blush-500">${formatPeso(expenses)}</span>`;
+        btn.addEventListener('click', () => {
+          selectedExpenseDate = makeDateKey(2027, idx, 1);
+          renderExpenses();
+        });
+        msWrap.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // SETUP / PROFILE MODAL
+    // =========================================================================
+    function openSetupModal(allowClose) {
+      draftCurrency = profile.currency || 'PHP';
+      draftLanguage = profile.language || 'Taglish';
+      draftTransports = [...(profile.transports || ['jeepney'])];
+      draftCategories = [...(profile.categories || ['food', 'groceries', 'shopping', 'online', 'transport', 'others'])];
+      document.getElementById('setup-name').value = profile.name || '';
+      document.getElementById('close-setup-btn').classList.toggle('hidden', !allowClose);
+      renderSetupSelectors();
+      document.getElementById('setup-modal').classList.remove('hidden');
+    }
+
+    function renderSetupSelectors() {
+      const curGrid = document.getElementById('setup-currency-grid');
+      curGrid.innerHTML = '';
+      CURRENCIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = draftCurrency === c.code
+          ? 'py-2 rounded-xl bg-lavender-500 text-white text-[11px] font-extrabold shadow-sm'
+          : 'py-2 rounded-xl bg-lavender-50 text-lavender-700 text-[11px] font-bold border border-lavender-200';
+        btn.textContent = c.label;
+        btn.addEventListener('click', () => { draftCurrency = c.code; renderSetupSelectors(); });
+        curGrid.appendChild(btn);
+      });
+
+      const langGrid = document.getElementById('setup-language-grid');
+      langGrid.innerHTML = '';
+      LANGUAGES.forEach(l => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = draftLanguage === l
+          ? 'py-2 rounded-xl bg-lavender-500 text-white text-[11px] font-extrabold shadow-sm'
+          : 'py-2 rounded-xl bg-lavender-50 text-lavender-700 text-[11px] font-bold border border-lavender-200';
+        btn.textContent = l;
+        btn.addEventListener('click', () => { draftLanguage = l; renderSetupSelectors(); });
+        langGrid.appendChild(btn);
+      });
+
+      const tGrid = document.getElementById('setup-transport-grid');
+      tGrid.innerHTML = '';
+      TRANSPORT_OPTIONS.forEach(t => {
+        const active = draftTransports.includes(t.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full bg-lavender-500 text-white text-[11px] font-extrabold'
+          : 'px-3 py-1.5 rounded-full bg-lavender-50 text-lavender-600 text-[11px] font-bold border border-lavender-200';
+        btn.textContent = `${t.icon} ${t.label}`;
+        btn.addEventListener('click', () => {
+          draftTransports = active ? draftTransports.filter(x => x !== t.id) : [...draftTransports, t.id];
+          renderSetupSelectors();
+        });
+        tGrid.appendChild(btn);
+      });
+
+      const cGrid = document.getElementById('setup-category-grid');
+      cGrid.innerHTML = '';
+      CATEGORY_OPTIONS.forEach(c => {
+        const active = draftCategories.includes(c.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full bg-blush-400 text-white text-[11px] font-extrabold'
+          : 'px-3 py-1.5 rounded-full bg-lavender-50 text-lavender-600 text-[11px] font-bold border border-lavender-200';
+        btn.textContent = `${c.icon} ${c.label}`;
+        btn.addEventListener('click', () => {
+          draftCategories = active ? draftCategories.filter(x => x !== c.id) : [...draftCategories, c.id];
+          renderSetupSelectors();
+        });
+        cGrid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & GLOBAL RENDER
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['home', 'budget', 'savings', 'expenses'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-lavender-100 text-lavender-800 transition'
+          : 'nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-lavender-500 hover:bg-lavender-50 transition';
+      });
+    }
+
+    function renderAll() {
+      document.querySelectorAll('.currency-sym').forEach(el => { el.textContent = getCurrencySym(); });
+      renderHome();
+      renderBudget();
+      renderSavingsTotals();
+      renderMonthPills();
+      renderCalendar();
+      renderSavingsGraph();
+      renderExpenses();
+    }
+
+    function loadSampleData() {
+      const todayKey = getTodayKey();
+      budgetData = [
+        { id: 'b1', source: 'allowance', amount: 5000, note: 'Allowance from Papa', dateKey: todayKey },
+        { id: 'b2', source: 'scholarship', amount: 3000, note: 'Scholarship stipend', dateKey: todayKey },
+        { id: 'b3', source: 'extra', amount: 700, note: 'Extra side gift', dateKey: todayKey },
+      ];
+      savingsData = {
+        [todayKey]: [{ id: 's1', type: 'save', amount: 450, note: 'First 2027 ipon' }],
+        '2027-01-02': [{ id: 's2', type: 'save', amount: 300, note: 'Coins saved' }],
+        '2027-01-03': [{ id: 's3', type: 'deduct', amount: 120, note: 'Milk tea treat' }],
+      };
+      expensesData = {
+        [todayKey]: [
+          { id: 'e1', category: 'food', amount: 185, note: 'Iced coffee & lunch' },
+          { id: 'e2', category: 'shopping', amount: 499, note: 'Cute tote bag' },
+          { id: 'e3', category: 'transport', transportType: 'jeepney', amount: 45, note: 'Jeepney fare' },
+        ],
+      };
+      saveAll();
+      renderAll();
+      showToast('Sample 2027 data loaded! ✨');
+    }
+
+    // =========================================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================================
+    window.onload = function () {
+      loadAll();
+      const todayKey = getTodayKey();
+      currentMonth = Number(todayKey.slice(5, 7)) - 1;
+      homeSummaryMonth = currentMonth;
+      selectedModalDate = todayKey;
+      selectedExpenseDate = todayKey;
+      savGraphAnchorDate = todayKey;
+      expGraphAnchorDate = todayKey;
+
+      renderAll();
+
+      // Bottom nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      // Quick jump cards
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
+      });
+
+      // Profile / Setup
+      document.getElementById('open-profile-btn').addEventListener('click', () => openSetupModal(true));
+      document.getElementById('close-setup-btn').addEventListener('click', () => document.getElementById('setup-modal').classList.add('hidden'));
+      document.getElementById('setup-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const nm = document.getElementById('setup-name').value.trim();
+        if (!nm) return;
+        profile = {
+          name: nm,
+          currency: draftCurrency,
+          language: draftLanguage,
+          transports: draftTransports.length ? draftTransports : ['jeepney'],
+          categories: draftCategories.length ? draftCategories : ['food', 'others'],
+        };
+        saveAll();
+        document.getElementById('setup-modal').classList.add('hidden');
+        renderAll();
+        showToast(`Welcome, ${profile.name}! 💜`);
+      });
+
+      // Home sample data & monthly summary arrows
+      document.getElementById('load-sample-btn').addEventListener('click', loadSampleData);
+      document.getElementById('home-ms-prev').addEventListener('click', () => { if (homeSummaryMonth > 0) { homeSummaryMonth--; renderHomeMonthlySummary(); } });
+      document.getElementById('home-ms-next').addEventListener('click', () => { if (homeSummaryMonth < 11) { homeSummaryMonth++; renderHomeMonthlySummary(); } });
+
+      // Budget form
+      document.getElementById('budget-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const amt = Math.round(parseFloat(document.getElementById('bud-amount-input').value) * 100) / 100;
+        const note = document.getElementById('bud-note-input').value.trim();
+        if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+        budgetData.push({ id: `b_${Date.now()}`, source: selectedBudgetSource, amount: amt, note, dateKey: getTodayKey() });
+        saveAll();
+        document.getElementById('bud-amount-input').value = '';
+        document.getElementById('bud-note-input').value = '';
+        renderAll();
+        showToast(`Added ${formatPeso(amt)} to Budget 💰`);
+      });
+
+      // Calendar nav
+      document.getElementById('cal-prev-month').addEventListener('click', () => { if (currentMonth > 0) { currentMonth--; renderMonthPills(); renderCalendar(); } });
+      document.getElementById('cal-next-month').addEventListener('click', () => { if (currentMonth < 11) { currentMonth++; renderMonthPills(); renderCalendar(); } });
+
+      // Day modal
+      document.getElementById('close-day-modal').addEventListener('click', () => document.getElementById('day-modal').classList.add('hidden'));
+      document.getElementById('mode-save-btn').addEventListener('click', () => setModalMode('save'));
+      document.getElementById('mode-deduct-btn').addEventListener('click', () => setModalMode('deduct'));
+      document.getElementById('saving-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (selectedModalDate !== getTodayKey()) { showToast('Only Today is editable 🔒'); return; }
+        const amt = Math.round(parseFloat(document.getElementById('saving-amount-input').value) * 100) / 100;
+        const note = document.getElementById('saving-note-input').value.trim();
+        if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+        if (modalMode === 'deduct' && amt > getTotalPiggyNet()) {
+          showToast('Not enough Piggy Bank balance');
+          return;
+        }
+        if (!savingsData[selectedModalDate]) savingsData[selectedModalDate] = [];
+        savingsData[selectedModalDate].push({ id: `s_${Date.now()}`, type: modalMode, amount: amt, note });
+        saveAll();
+        document.getElementById('saving-amount-input').value = '';
+        document.getElementById('saving-note-input').value = '';
+
+        // Trigger cute piggy bounce & coin drop when saving
+        if (modalMode === 'save') {
+          const svg = document.getElementById('piggy-svg');
+          const coin = document.getElementById('coin-drop-fx');
+          svg.classList.remove('piggy-bounce');
+          coin.classList.add('hidden');
+          void svg.offsetWidth;
+          svg.classList.add('piggy-bounce');
+          coin.classList.remove('hidden');
+          coin.classList.add('coin-drop-anim');
+          setTimeout(() => { coin.classList.add('hidden'); coin.classList.remove('coin-drop-anim'); }, 700);
+        }
+
+        renderModalEntries();
+        renderAll();
+        showToast(modalMode === 'save' ? `Saved ${formatPeso(amt)} 🐷` : `Deducted ${formatPeso(amt)}`);
+      });
+
+      // Expenses nav & form
+      document.getElementById('exp-prev-day').addEventListener('click', () => { selectedExpenseDate = shiftDateKey(selectedExpenseDate, -1); renderExpenses(); });
+      document.getElementById('exp-next-day').addEventListener('click', () => { selectedExpenseDate = shiftDateKey(selectedExpenseDate, 1); renderExpenses(); });
+      document.getElementById('expense-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (selectedExpenseDate !== getTodayKey()) { showToast('Only Today is editable 🔒'); return; }
+        const amt = Math.round(parseFloat(document.getElementById('exp-amount-input').value) * 100) / 100;
+        const note = document.getElementById('exp-note-input').value.trim();
+        if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+        if (!note) { showToast('Please label what you spent on'); return; }
+        if (!expensesData[selectedExpenseDate]) expensesData[selectedExpenseDate] = [];
+        expensesData[selectedExpenseDate].push({
+          id: `e_${Date.now()}`,
+          category: selectedExpCategory,
+          transportType: selectedExpCategory === 'transport' ? selectedExpTransport : null,
+          amount: amt,
+          note,
+        });
+        saveAll();
+        document.getElementById('exp-amount-input').value = '';
+        document.getElementById('exp-note-input').value = '';
+        renderAll();
+        showToast(`Logged ${formatPeso(amt)} 💸`);
+      });
+
+      // Savings graph timeframe & arrows
+      document.querySelectorAll('.sav-tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          savGraphTF = btn.dataset.savTf;
+          document.querySelectorAll('.sav-tf-btn').forEach(b => {
+            b.className = b === btn
+              ? 'sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition'
+              : 'sav-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition';
+          });
+          renderSavingsGraph();
+        });
+      });
+      document.getElementById('sav-graph-prev').addEventListener('click', () => { savGraphAnchorDate = shiftAnchor(savGraphTF, savGraphAnchorDate, -1); renderSavingsGraph(); });
+      document.getElementById('sav-graph-next').addEventListener('click', () => { savGraphAnchorDate = shiftAnchor(savGraphTF, savGraphAnchorDate, 1); renderSavingsGraph(); });
+
+      // Expenses graph timeframe & arrows
+      document.querySelectorAll('.exp-tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expGraphTF = btn.dataset.expTf;
+          document.querySelectorAll('.exp-tf-btn').forEach(b => {
+            b.className = b === btn
+              ? 'exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold bg-white text-lavender-800 shadow-sm transition'
+              : 'exp-tf-btn py-1 rounded-xl text-[10px] font-extrabold text-lavender-600 transition';
+          });
+          renderExpensesGraph();
+        });
+      });
+      document.getElementById('exp-graph-prev').addEventListener('click', () => { expGraphAnchorDate = shiftAnchor(expGraphTF, expGraphAnchorDate, -1); renderExpensesGraph(); });
+      document.getElementById('exp-graph-next').addEventListener('click', () => { expGraphAnchorDate = shiftAnchor(expGraphTF, expGraphAnchorDate, 1); renderExpensesGraph(); });
+
+      // Open welcome setup only on first visit
+      if (!profile.name) openSetupModal(false);
+
+      // Register dynamic PWA manifest so Chrome on Android can install W.Save
+      try {
+        const manifest = {
+          name: 'W.Save — 2027 Tracker',
+          short_name: 'W.Save',
+          description: 'Cute pastel purple 2027 budget, savings & expense tracker.',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#FAF7FF',
+          theme_color: '#9D6EEB',
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%239D6EEB'/%3E%3Ctext x='96' y='128' font-size='104' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E",
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable',
+            },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.getElementById('pwa-manifest-link');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (err) {
+        console.warn('Manifest setup skipped', err);
+      }
+
+      // Export Backup (.json)
+      document.getElementById('export-data-btn').addEventListener('click', () => {
+        try {
+          const backup = {
+            app: 'W.Save',
+            exportedAt: new Date().toISOString(),
+            profile,
+            budgetData,
+            savingsData,
+            expensesData,
+          };
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `wsave-backup-${getTodayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup exported! 💜');
+        } catch (err) {
+          showToast('Could not export backup');
+        }
+      });
+
+      // Import Backup (.json)
+      document.getElementById('import-data-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || parsed.app !== 'W.Save') {
+              showToast('Invalid W.Save backup file');
+              return;
+            }
+            if (parsed.profile) profile = parsed.profile;
+            if (Array.isArray(parsed.budgetData)) budgetData = parsed.budgetData;
+            if (parsed.savingsData && typeof parsed.savingsData === 'object') savingsData = parsed.savingsData;
+            if (parsed.expensesData && typeof parsed.expensesData === 'object') expensesData = parsed.expensesData;
+            saveAll();
+            renderAll();
+            document.getElementById('setup-modal').classList.add('hidden');
+            showToast('Backup restored! ✨');
+          } catch (err) {
+            showToast('Could not read backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    };
+  </script>
+</body>
+</html>
