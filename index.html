@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Financial Tracker" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" />
+  <link id="apple-touch-icon-512" rel="apple-touch-icon" sizes="512x512" />
   <link id="pwa-manifest-link" rel="manifest" />
 
   <!-- Cute Inline SVG Favicon & App Icon -->
@@ -2062,7 +2063,7 @@
     // =========================================================================
     function setupAppIcons() {
       try {
-        // Render at 1024x1024 so iOS & Android splash/loading screens stay razor-sharp
+        // Render at 1024x1024 with padded safe-zone so iOS/Android splash screens don't blur or clip
         const drawIconDataUrl = (size) => {
           const canvas = document.createElement('canvas');
           canvas.width = size;
@@ -2070,8 +2071,11 @@
           const ctx = canvas.getContext('2d');
           if (!ctx) return null;
 
-          // Scale original 180x180 vector coordinates up cleanly
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
           const scale = size / 180;
+          ctx.save();
           ctx.scale(scale, scale);
 
           const grad = ctx.createLinearGradient(0, 0, 180, 180);
@@ -2079,6 +2083,11 @@
           grad.addColorStop(1, '#8452D6');
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, 180, 180);
+
+          // Subtle safe-zone scaling so squircle launch masks keep crisp edges
+          ctx.translate(90, 94);
+          ctx.scale(0.88, 0.88);
+          ctx.translate(-90, -94);
 
           const cx = 90;
           const cy = 96;
@@ -2105,6 +2114,7 @@
           ctx.strokeStyle = '#4A2575'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.arc(cx, cy + 20, 14, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
 
+          ctx.restore();
           return canvas.toDataURL('image/png');
         };
 
@@ -2113,7 +2123,9 @@
         if (!applePngUrl || !splashPngUrl) return;
 
         const appleIcon = document.getElementById('apple-touch-icon-link');
-        if (appleIcon) appleIcon.setAttribute('href', applePngUrl);
+        if (appleIcon) appleIcon.setAttribute('href', splashPngUrl);
+        const appleIcon512 = document.getElementById('apple-touch-icon-512');
+        if (appleIcon512) appleIcon512.setAttribute('href', applePngUrl);
 
         const manifest = {
           name: 'Financial Tracker',
@@ -2123,8 +2135,8 @@
           background_color: '#FAF7FF',
           theme_color: '#9D6EEB',
           icons: [
-            { src: applePngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-            { src: splashPngUrl, sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+            { src: applePngUrl, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: splashPngUrl, sizes: '1024x1024', type: 'image/png', purpose: 'maskable' },
           ],
         };
         const manifestLink = document.getElementById('pwa-manifest-link');
