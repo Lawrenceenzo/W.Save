@@ -128,6 +128,42 @@
       position: absolute;
       transform: translate(-50%, -50%);
       animation: iconPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    /* Interactive donut slice pop-out transition */
+    .donut-slice {
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+
+    /* Fluffy Cloud pop-in animation */
+    @keyframes cloudPopIn {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(2px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .donut-cloud-pop {
+      animation: cloudPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .donut-cloud-bubble {
+      position: relative;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F7F2FF 60%, #FFF5FA 100%);
+      border: 1.5px solid #E5D6FF;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px -8px rgba(132, 82, 214, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.85) inset;
+    }
+    .donut-cloud-bubble::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      background: #FAF7FF;
+      border-top: 1.5px solid #E5D6FF;
+      border-left: 1.5px solid #E5D6FF;
+      transform: translateX(-50%) rotate(45deg);
     }
 
     /* Cute pastel gradients */
@@ -209,16 +245,16 @@
               </div>
             </div>
 
-            <!-- Remaining Budget Progress Bar -->
-            <div class="mt-4 bg-white/20 rounded-2xl p-3 border border-white/25">
+            <!-- Remaining Budget Progress Bar (Pastel Red Accent) -->
+            <div class="mt-4 bg-rose-200/35 rounded-2xl p-3 border border-rose-200/75" style="backdrop-filter: blur(6px);">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-white/90">Remaining Budget</span>
-                <span id="home-budget-remaining" class="font-display font-black">₱0.00</span>
+                <span class="text-rose-50">Remaining Budget</span>
+                <span id="home-budget-remaining" class="font-display font-black text-white">₱0.00</span>
               </div>
-              <div class="w-full h-2.5 rounded-full bg-white/25 overflow-hidden mt-2">
-                <div id="home-remaining-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-200 to-white transition-all duration-500" style="width: 0%;"></div>
+              <div class="w-full h-2.5 rounded-full bg-white/30 overflow-hidden mt-2">
+                <div id="home-remaining-bar" class="h-full rounded-full bg-gradient-to-r from-rose-200 to-rose-300 transition-all duration-500" style="width: 0%;"></div>
               </div>
-              <div class="flex items-center justify-between mt-1.5 text-[10px] font-bold text-white/85">
+              <div class="flex items-center justify-between mt-1.5 text-[10px] font-bold text-rose-50/95">
                 <span id="home-remaining-note">Add your allowance or funds in the Budget tab.</span>
                 <span id="home-remaining-pct">0% left</span>
               </div>
@@ -226,60 +262,25 @@
           </div>
         </div>
 
-        <!-- Overall Comparison Bar Graph -->
+        <!-- Home Circular Donut Chart with Floating Icons & Cloud Pop-up -->
         <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-sm font-black text-lavender-900">Overall Comparison</h3>
-            <span class="text-[10px] font-extrabold text-lavender-600 bg-lavender-100 px-2.5 py-0.5 rounded-full">All Time</span>
+          <div>
+            <h3 class="font-display text-sm font-black text-lavender-900">Money Breakdown</h3>
+            <p class="text-[10px] font-bold text-lavender-500">Tap any slice or pill to pop out the cloud</p>
           </div>
-
-          <div class="space-y-2.5">
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1">
-                <span class="text-lavender-800">💰 Budget / Funds</span>
-                <span id="home-bar-budget-lbl" class="text-lavender-700">₱0.00</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-lavender-100 overflow-hidden">
-                <div id="home-bar-budget" class="h-full rounded-full bg-gradient-to-r from-lavender-400 to-violet-400 transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1">
-                <span class="text-lavender-800">💸 Expenses</span>
-                <span id="home-bar-expenses-lbl" class="text-pink-500">₱0.00</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-blush-100 overflow-hidden">
-                <div id="home-bar-expenses" class="h-full rounded-full bg-gradient-to-r from-blush-300 to-blush-500 transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1">
-                <span class="text-lavender-800">🐷 Piggy Savings</span>
-                <span id="home-bar-savings-lbl" class="text-lavender-600">₱0.00</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-lavender-100 overflow-hidden">
-                <div id="home-bar-savings" class="h-full rounded-full bg-gradient-to-r from-lavender-300 to-lavender-600 transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Home Circular Donut Chart with Floating Icons -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
-          <h3 class="font-display text-sm font-black text-lavender-900">Money Breakdown</h3>
           <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
-            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
-              <circle cx="100" cy="100" r="68" fill="none" stroke="#F3ECFF" stroke-width="26"></circle>
+            <svg viewBox="-120 -120 240 240" class="w-full h-full overflow-visible">
+              <circle cx="0" cy="0" r="79" fill="none" stroke="#F3ECFF" stroke-width="34"></circle>
               <g id="home-donut-arcs-group"></g>
             </svg>
             <div id="home-donut-floating-icons" class="absolute inset-0 pointer-events-none"></div>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-              <span class="text-[9px] font-bold uppercase tracking-wider text-lavender-500">Total Flow</span>
-              <span id="home-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[100px]">₱0.00</span>
+              <span id="home-donut-center-label" class="text-[9px] font-bold uppercase tracking-wider text-lavender-500">Total Flow</span>
+              <span id="home-donut-center" class="font-display text-sm font-black text-lavender-900 mt-0.5 truncate max-w-[105px]">₱0.00</span>
+              <span id="home-donut-center-sub" class="text-[9px] font-extrabold text-lavender-600 mt-0.5 hidden"></span>
             </div>
           </div>
+          <div id="home-donut-cloud" class="hidden donut-cloud-bubble donut-cloud-pop mx-auto w-full max-w-[310px] px-4 py-3 text-center"></div>
           <div id="home-donut-legend" class="flex flex-wrap gap-1.5 justify-center"></div>
         </div>
 
@@ -349,9 +350,9 @@
                 <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Total Spent</p>
                 <p id="bud-spent-sub" class="font-display text-sm font-black truncate">₱0.00</p>
               </div>
-              <div class="rounded-2xl bg-white/20 backdrop-blur-sm p-2.5 border border-white/25">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-white/80">Remaining</p>
-                <p id="bud-remaining-sub" class="font-display text-sm font-black truncate">₱0.00</p>
+              <div class="rounded-2xl bg-rose-200/35 backdrop-blur-sm p-2.5 border border-rose-200/75">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-rose-50">Remaining</p>
+                <p id="bud-remaining-sub" class="font-display text-sm font-black text-white truncate">₱0.00</p>
               </div>
             </div>
           </div>
@@ -375,7 +376,10 @@
 
         <!-- Add Budget / Fund Form -->
         <form id="budget-form" class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
-          <h3 class="font-display text-sm font-black text-lavender-900">Add Money / Fund</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-black text-lavender-900">Add Money / Fund</h3>
+            <button id="bud-edit-sources-btn" type="button" class="text-[10px] font-extrabold text-lavender-600 bg-lavender-100 hover:bg-lavender-200 px-2.5 py-1 rounded-full transition">✏️ Edit</button>
+          </div>
 
           <!-- Source Chips -->
           <div id="bud-source-chips" class="grid grid-cols-2 gap-2"></div>
@@ -485,22 +489,6 @@
           </div>
         </div>
 
-        <!-- Savings Saved vs Deducted Chart -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-sm font-black text-lavender-900">Saved vs Deducted</h3>
-            <span id="sav-net-badge" class="text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full">Net: ₱0.00</span>
-          </div>
-          <div class="w-full h-3.5 rounded-full bg-lavender-100 overflow-hidden flex">
-            <div id="sav-chart-saved-bar" class="h-full bg-gradient-to-r from-lavender-400 to-lavender-600 transition-all duration-500" style="width: 0%;"></div>
-            <div id="sav-chart-deduct-bar" class="h-full bg-gradient-to-r from-blush-300 to-rose-400 transition-all duration-500" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="text-lavender-700">● Saved: <span id="sav-chart-saved-lbl">₱0.00</span></span>
-            <span class="text-rose-500">● Deducted: <span id="sav-chart-deduct-lbl">₱0.00</span></span>
-          </div>
-        </div>
-
         <!-- 2027 Calendar Card -->
         <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
           <div class="flex items-center justify-between">
@@ -561,21 +549,6 @@
           </div>
         </div>
 
-        <!-- Expenses Remaining Budget Chart -->
-        <div class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-sm font-black text-lavender-900">Expenses vs Budget</h3>
-            <span id="exp-chart-badge" class="text-[10px] font-extrabold text-blush-500 bg-blush-50 px-2.5 py-0.5 rounded-full">0% spent</span>
-          </div>
-          <div class="w-full h-3.5 rounded-full bg-lavender-100 overflow-hidden">
-            <div id="exp-chart-bar" class="h-full rounded-full bg-gradient-to-r from-blush-300 via-blush-400 to-lavender-500 transition-all duration-500" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="text-blush-500">Spent: <span id="exp-chart-spent-lbl">₱0.00</span></span>
-            <span id="exp-chart-rem-lbl" class="text-lavender-700">Left: ₱0.00</span>
-          </div>
-        </div>
-
         <!-- Add Expense Form -->
         <form id="expense-form" class="bg-white rounded-[26px] p-4 shadow-card border border-lavender-200/70 space-y-3">
           <div class="flex items-center justify-between">
@@ -597,13 +570,19 @@
 
           <!-- Category Chips -->
           <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Category</p>
+            <div class="flex items-center justify-between mb-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Category</p>
+              <button id="exp-edit-cats-btn" type="button" class="text-[10px] font-extrabold text-lavender-600 bg-lavender-100 hover:bg-lavender-200 px-2.5 py-0.5 rounded-full transition">✏️ Edit</button>
+            </div>
             <div id="exp-category-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <!-- Transportation Sub-Chips (shown only when Transportation selected) -->
           <div id="exp-transport-wrap" class="hidden">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Ride Type</p>
+            <div class="flex items-center justify-between mb-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Ride Type</p>
+              <button id="exp-edit-trans-btn" type="button" class="text-[10px] font-extrabold text-lavender-600 bg-lavender-100 hover:bg-lavender-200 px-2.5 py-0.5 rounded-full transition">✏️ Edit</button>
+            </div>
             <div id="exp-transport-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
@@ -854,6 +833,40 @@
     </div>
   </div>
 
+  <!-- =================================================================== -->
+  <!-- MODAL: EDIT / ADD CUSTOM CHIP (Name + Icon)                         -->
+  <!-- =================================================================== -->
+  <div id="edit-option-modal" class="hidden fixed inset-0 z-[58] bg-lavender-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[430px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 shadow-card border border-lavender-200/80 space-y-3.5 sheet-up">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-opt-title" class="font-display text-base font-black text-lavender-900">Edit Option</h3>
+        <button id="close-edit-opt-btn" type="button" class="w-8 h-8 rounded-full bg-lavender-100 text-lavender-700 font-black text-xs hover:bg-lavender-200 transition">✕</button>
+      </div>
+      <form id="edit-opt-form" class="space-y-3">
+        <div class="flex gap-2">
+          <div class="w-20">
+            <label for="edit-opt-icon" class="block text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1">Icon</label>
+            <input id="edit-opt-icon" type="text" maxlength="4" required placeholder="😊"
+              class="w-full px-2 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-center text-lg focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
+          <div class="flex-1">
+            <label for="edit-opt-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1">Name</label>
+            <input id="edit-opt-label" type="text" maxlength="20" required placeholder="e.g., Side Hustle"
+              class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs font-bold text-lavender-900 placeholder:text-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          </div>
+        </div>
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500 mb-1.5">Quick Pick Icon</p>
+          <div id="edit-opt-emoji-bar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="delete-edit-opt-btn" type="button" class="hidden px-4 py-2.5 rounded-2xl bg-blush-50 border border-blush-200 text-rose-500 font-display font-black text-xs hover:bg-blush-100 transition">Delete</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-lavender-400 via-lavender-500 to-blush-400 text-white font-display font-black text-sm shadow-soft active:scale-[0.98] transition">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-lavender-900 text-white text-xs font-extrabold shadow-lg pointer-events-none whitespace-nowrap"></div>
 
@@ -866,6 +879,7 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     let currentUser = null;
     let authMode = 'signin';
+
     // =========================================================================
     // CONSTANTS & STATE
     // =========================================================================
@@ -875,6 +889,7 @@
       savings: 'wsave_savings_v1',
       expenses: 'wsave_expenses_v1',
       reminders: 'wsave_reminders_v1',
+      customOpts: 'wsave_custom_opts_v1',
     };
 
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -891,14 +906,14 @@
 
     const LANGUAGES = ['English', 'Taglish', 'Filipino'];
 
-    const BUDGET_SOURCES = [
+    const DEFAULT_BUDGET_SOURCES = [
       { id: 'allowance', label: 'Allowance', icon: '💵', color: '#9D6EEB' },
       { id: 'scholarship', label: 'Scholarship', icon: '🎓', color: '#7C3AED' },
       { id: 'extra', label: 'Extra', icon: '✨', color: '#C084FC' },
       { id: 'other', label: 'Other Fund', icon: '🎁', color: '#E7619D' },
     ];
 
-    const TRANSPORT_OPTIONS = [
+    const DEFAULT_TRANSPORT_OPTIONS = [
       { id: 'jeepney', label: 'Jeepney', icon: '🚐' },
       { id: 'bus', label: 'Bus', icon: '🚌' },
       { id: 'train', label: 'MRT/LRT', icon: '🚆' },
@@ -907,7 +922,7 @@
       { id: 'car', label: 'Car/Gas', icon: '🚗' },
     ];
 
-    const CATEGORY_OPTIONS = [
+    const DEFAULT_CATEGORY_OPTIONS = [
       { id: 'food', label: 'Food', icon: '🍔', color: '#F472B6' },
       { id: 'groceries', label: 'Groceries', icon: '🛒', color: '#A78BFA' },
       { id: 'shopping', label: 'Shopping', icon: '🛍️', color: '#C084FC' },
@@ -916,12 +931,18 @@
       { id: 'others', label: 'Others', icon: '💸', color: '#FB7185' },
     ];
 
+    let BUDGET_SOURCES = DEFAULT_BUDGET_SOURCES.map(x => ({ ...x }));
+    let TRANSPORT_OPTIONS = DEFAULT_TRANSPORT_OPTIONS.map(x => ({ ...x }));
+    let CATEGORY_OPTIONS = DEFAULT_CATEGORY_OPTIONS.map(x => ({ ...x }));
+
+    const QUICK_EMOJIS = ['💵', '💰', '🎓', '✨', '🎁', '💳', '🏦', '💼', '🍔', '☕', '🛒', '🛍️', '📦', '💄', '🎮', '💊', '📱', '💡', '🚌', '🚐', '🚆', '🛵', '🛺', '🚗', '🚲', '💸', '💜', '🌸'];
+
     let profile = {
       name: '',
-      currency: 'PHP',
-      language: 'Taglish',
-      transports: ['jeepney', 'grab'],
-      categories: ['food', 'groceries', 'shopping', 'online', 'transport', 'others'],
+      currency: '',
+      language: '',
+      transports: [],
+      categories: [],
     };
 
     let budgetData = [];
@@ -937,14 +958,15 @@
     let selectedBudgetSource = 'allowance';
     let selectedExpCategory = 'food';
     let selectedExpTransport = 'jeepney';
+    let selectedDonutId = null;
 
-    let savGraphTF = 'monthly';
-    let savGraphAnchorDate = '2027-01-01';
-    let expGraphTF = 'monthly';
-    let expGraphAnchorDate = '2027-01-01';
+    let editBudgetMode = false;
+    let editCatMode = false;
+    let editTransMode = false;
+    let editOptCtx = { group: '', id: null };
 
-    let draftCurrency = 'PHP';
-    let draftLanguage = 'Taglish';
+    let draftCurrency = '';
+    let draftLanguage = '';
     let draftTransports = [];
     let draftCategories = [];
 
@@ -1008,6 +1030,11 @@
         localStorage.setItem(STORAGE_KEYS.savings, JSON.stringify(savingsData));
         localStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(expensesData));
         localStorage.setItem(STORAGE_KEYS.reminders, JSON.stringify(reminderSettings));
+        localStorage.setItem(STORAGE_KEYS.customOpts, JSON.stringify({
+          budgetSources: BUDGET_SOURCES,
+          transportOptions: TRANSPORT_OPTIONS,
+          categoryOptions: CATEGORY_OPTIONS,
+        }));
       } catch (e) {
         console.warn('Storage save failed', e);
       }
@@ -1025,6 +1052,12 @@
         if (e && typeof e === 'object') expensesData = e;
         const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.reminders));
         if (r && typeof r === 'object') reminderSettings = { ...reminderSettings, ...r };
+        const co = JSON.parse(localStorage.getItem(STORAGE_KEYS.customOpts));
+        if (co && typeof co === 'object') {
+          if (Array.isArray(co.budgetSources) && co.budgetSources.length) BUDGET_SOURCES = co.budgetSources;
+          if (Array.isArray(co.transportOptions) && co.transportOptions.length) TRANSPORT_OPTIONS = co.transportOptions;
+          if (Array.isArray(co.categoryOptions) && co.categoryOptions.length) CATEGORY_OPTIONS = co.categoryOptions;
+        }
       } catch (err) {
         console.warn('Storage load failed', err);
       }
@@ -1140,90 +1173,183 @@
     }
 
     // =========================================================================
-    // REUSABLE DONUT CHART WITH FLOATING CATEGORY ICONS
+    // REUSABLE INTERACTIVE DONUT CHART WITH POP-OUT SLICES & CLOUD POP-UP
     // =========================================================================
-    function drawDonutChart({ arcsGroupId, iconsLayerId, legendId, segments, total }) {
+    function describeDonutArc(startAngle, endAngle, innerR, outerR) {
+      const span = endAngle - startAngle;
+      if (span >= Math.PI * 1.999) {
+        return describeDonutArc(startAngle, startAngle + Math.PI, innerR, outerR) + ' ' +
+               describeDonutArc(startAngle + Math.PI, endAngle - 0.001, innerR, outerR);
+      }
+      const largeArc = span > Math.PI ? 1 : 0;
+      const x1 = Math.cos(startAngle) * outerR;
+      const y1 = Math.sin(startAngle) * outerR;
+      const x2 = Math.cos(endAngle) * outerR;
+      const y2 = Math.sin(endAngle) * outerR;
+      const x3 = Math.cos(endAngle) * innerR;
+      const y3 = Math.sin(endAngle) * innerR;
+      const x4 = Math.cos(startAngle) * innerR;
+      const y4 = Math.sin(startAngle) * innerR;
+      return `M ${x1} ${y1} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+    }
+
+    function drawDonutChart({ arcsGroupId, iconsLayerId, legendId, segments, total, defaultCenterText }) {
       const arcsGroup = document.getElementById(arcsGroupId);
       const iconsLayer = document.getElementById(iconsLayerId);
       const legendEl = document.getElementById(legendId);
+      const centerLabelEl = document.getElementById('home-donut-center-label');
+      const centerValEl = document.getElementById('home-donut-center');
+      const centerSubEl = document.getElementById('home-donut-center-sub');
+      const cloudEl = document.getElementById('home-donut-cloud');
       if (!arcsGroup || !iconsLayer || !legendEl) return;
 
       arcsGroup.innerHTML = '';
       iconsLayer.innerHTML = '';
       legendEl.innerHTML = '';
+      if (cloudEl) {
+        cloudEl.classList.add('hidden');
+        cloudEl.innerHTML = '';
+      }
 
       if (!total || total <= 0 || segments.length === 0) {
         legendEl.innerHTML = '<span class="text-[11px] font-bold text-lavender-400">No data yet for this period</span>';
+        if (centerLabelEl) centerLabelEl.textContent = 'Total Flow';
+        if (centerValEl) centerValEl.textContent = formatPeso(0);
+        if (centerSubEl) centerSubEl.classList.add('hidden');
         return;
       }
 
-      const r = 68;
-      const circumference = 2 * Math.PI * r;
-      let offsetPct = 0;
+      if (selectedDonutId && !segments.some(s => s.id === selectedDonutId)) {
+        selectedDonutId = null;
+      }
+
+      const innerR = 62;
+      const outerR = 96;
+      const iconR = 79;
+      let currentAngle = -Math.PI / 2;
+      const sliceNodes = [];
 
       segments.forEach(seg => {
-        const pct = seg.amount / total;
-        const dash = pct * circumference;
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '100');
-        circle.setAttribute('cy', '100');
-        circle.setAttribute('r', String(r));
-        circle.setAttribute('fill', 'none');
-        circle.setAttribute('stroke', seg.color);
-        circle.setAttribute('stroke-width', '26');
-        circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
-        circle.setAttribute('stroke-dashoffset', String(-offsetPct * circumference));
-        arcsGroup.appendChild(circle);
+        const angleSpan = (seg.amount / total) * Math.PI * 2;
+        const startAngle = currentAngle;
+        const endAngle = currentAngle + angleSpan;
+        const midAngle = startAngle + angleSpan / 2;
+        currentAngle = endAngle;
 
-        if (pct >= 0.05) {
-          const midAngle = (offsetPct + pct / 2) * 2 * Math.PI - Math.PI / 2;
-          const xPct = 50 + Math.cos(midAngle) * 34;
-          const yPct = 50 + Math.sin(midAngle) * 34;
-          const badge = document.createElement('div');
-          badge.className = 'donut-floating-icon w-7 h-7 rounded-full bg-white shadow-md border border-lavender-200 flex items-center justify-center text-xs';
-          badge.style.left = `${xPct}%`;
-          badge.style.top = `${yPct}%`;
-          badge.textContent = seg.icon;
-          iconsLayer.appendChild(badge);
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', describeDonutArc(startAngle, endAngle, innerR, outerR));
+        path.setAttribute('fill', seg.color);
+        path.setAttribute('class', 'donut-slice');
+        path.addEventListener('click', () => {
+          selectedDonutId = selectedDonutId === seg.id ? null : seg.id;
+          applyPopOutState();
+        });
+        arcsGroup.appendChild(path);
+
+        let iconBtn = null;
+        if (seg.amount / total >= 0.05) {
+          iconBtn = document.createElement('button');
+          iconBtn.type = 'button';
+          iconBtn.className = 'donut-floating-icon pointer-events-auto w-8 h-8 rounded-full bg-white shadow-md border-2 border-lavender-100 flex items-center justify-center text-sm cursor-pointer';
+          iconBtn.style.left = `${50 + ((Math.cos(midAngle) * iconR) / 240) * 100}%`;
+          iconBtn.style.top = `${50 + ((Math.sin(midAngle) * iconR) / 240) * 100}%`;
+          iconBtn.textContent = seg.icon;
+          iconBtn.addEventListener('click', () => {
+            selectedDonutId = selectedDonutId === seg.id ? null : seg.id;
+            applyPopOutState();
+          });
+          iconsLayer.appendChild(iconBtn);
         }
 
-        const pill = document.createElement('span');
-        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-lavender-50 border border-lavender-200/70 text-[10px] font-extrabold text-lavender-800';
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${seg.color}"></span>${seg.icon} ${seg.label} ${Math.round(pct * 100)}%`;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-extrabold transition cursor-pointer';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${seg.color}"></span>${seg.icon} ${seg.label} ${Math.round((seg.amount / total) * 100)}%`;
+        pill.addEventListener('click', () => {
+          selectedDonutId = selectedDonutId === seg.id ? null : seg.id;
+          applyPopOutState();
+        });
         legendEl.appendChild(pill);
 
-        offsetPct += pct;
+        sliceNodes.push({ seg, path, iconBtn, pill, midAngle });
       });
-    }
 
-    function getDateKeysInPeriod(tf, anchorKey) {
-      const dt = parseDateKey(anchorKey);
-      if (tf === 'daily') return { keys: [anchorKey], label: SHORT_MONTHS[dt.getMonth()] + ' ' + dt.getDate() };
-      if (tf === 'monthly') {
-        const prefix = `2027-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-        return { prefix, label: `${SHORT_MONTHS[dt.getMonth()]} 2027` };
-      }
-      if (tf === 'yearly') return { prefix: '2027-', label: 'Full 2027' };
-      const start = new Date(dt);
-      start.setDate(dt.getDate() - dt.getDay());
-      const keys = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        if (d.getFullYear() === 2027) keys.push(makeDateKey(2027, d.getMonth(), d.getDate()));
-      }
-      return { keys, label: `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} wk` };
-    }
+      function applyPopOutState() {
+        const activeSeg = segments.find(s => s.id === selectedDonutId) || null;
 
-    function shiftAnchor(tf, anchorKey, dir) {
-      const dt = parseDateKey(anchorKey);
-      if (tf === 'daily') return shiftDateKey(anchorKey, dir);
-      if (tf === 'weekly') return shiftDateKey(anchorKey, dir * 7);
-      if (tf === 'monthly') {
-        const nextM = Math.max(0, Math.min(11, dt.getMonth() + dir));
-        return makeDateKey(2027, nextM, 1);
+        sliceNodes.forEach(({ seg, path, iconBtn, pill, midAngle }) => {
+          const isSelected = selectedDonutId === seg.id;
+          const dx = Math.cos(midAngle) * (isSelected ? 10 : 0);
+          const dy = Math.sin(midAngle) * (isSelected ? 10 : 0);
+          path.style.transform = isSelected ? `translate(${dx}px, ${dy}px)` : 'translate(0, 0)';
+          path.style.filter = isSelected ? 'drop-shadow(0 8px 14px rgba(132, 82, 214, 0.3))' : 'none';
+          if (iconBtn) {
+            iconBtn.style.transform = isSelected
+              ? `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.15)`
+              : 'translate(-50%, -50%) scale(1)';
+          }
+          if (isSelected) {
+            pill.style.background = seg.color;
+            pill.style.borderColor = seg.color;
+            pill.style.color = '#FFFFFF';
+          } else {
+            pill.style.background = '#FAF7FF';
+            pill.style.borderColor = '#E5D6FF';
+            pill.style.color = '#3D2366';
+          }
+        });
+
+        if (centerLabelEl && centerValEl && centerSubEl) {
+          if (activeSeg) {
+            centerLabelEl.textContent = `${activeSeg.icon} ${activeSeg.label}`;
+            centerValEl.textContent = formatPeso(activeSeg.amount);
+            centerSubEl.textContent = `${Math.round((activeSeg.amount / total) * 100)}% of total`;
+            centerSubEl.classList.remove('hidden');
+          } else {
+            centerLabelEl.textContent = 'Total Flow';
+            centerValEl.textContent = defaultCenterText || formatPeso(total);
+            centerSubEl.classList.add('hidden');
+          }
+        }
+
+        if (cloudEl) {
+          if (!activeSeg) {
+            cloudEl.classList.add('hidden');
+            cloudEl.innerHTML = '';
+          } else {
+            const pctVal = Math.round((activeSeg.amount / total) * 100);
+            cloudEl.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="inline-flex items-center gap-1 text-[11px] font-black text-lavender-900">
+                  <span class="text-sm">${activeSeg.icon}</span> ${activeSeg.cloudTitle || activeSeg.label}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold text-white" style="background:${activeSeg.color}">${pctVal}%</span>
+                  <button type="button" data-close-cloud class="w-5 h-5 rounded-full bg-lavender-100 text-lavender-600 text-[10px] font-black hover:bg-lavender-200 transition">✕</button>
+                </div>
+              </div>
+              <p class="font-display text-base font-black text-lavender-900 leading-tight">${formatPeso(activeSeg.amount)}</p>
+              ${activeSeg.cloudMeta ? `<p class="text-[10px] font-bold text-lavender-700 mt-1">${activeSeg.cloudMeta}</p>` : ''}
+              ${activeSeg.cloudTip ? `<p class="text-[10px] font-semibold text-lavender-500 mt-0.5">${activeSeg.cloudTip}</p>` : ''}
+              ${activeSeg.actionTab ? `<button type="button" data-cloud-tab="${activeSeg.actionTab}" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-lavender-200 text-[10px] font-extrabold text-lavender-700 shadow-sm hover:bg-lavender-50 active:scale-95 transition">${activeSeg.actionLabel || 'Open'} →</button>` : ''}
+            `;
+            cloudEl.classList.remove('hidden', 'donut-cloud-pop');
+            void cloudEl.offsetWidth;
+            cloudEl.classList.add('donut-cloud-pop');
+
+            cloudEl.querySelector('[data-close-cloud]').addEventListener('click', () => {
+              selectedDonutId = null;
+              applyPopOutState();
+            });
+            const jumpBtn = cloudEl.querySelector('[data-cloud-tab]');
+            if (jumpBtn) {
+              jumpBtn.addEventListener('click', e => switchTab(e.currentTarget.dataset.cloudTab));
+            }
+          }
+        }
       }
-      return anchorKey;
+
+      applyPopOutState();
     }
 
     // =========================================================================
@@ -1249,7 +1375,7 @@
 
       const remEl = document.getElementById('home-budget-remaining');
       remEl.textContent = formatPeso(remaining);
-      remEl.className = remaining < 0 ? 'font-display font-black text-rose-200' : 'font-display font-black';
+      remEl.className = remaining < 0 ? 'font-display font-black text-rose-200' : 'font-display font-black text-white';
 
       const remPct = totalBudget > 0 ? Math.max(0, Math.min(100, Math.round((remaining / totalBudget) * 100))) : 0;
       document.getElementById('home-remaining-bar').style.width = `${remPct}%`;
@@ -1258,28 +1384,76 @@
         ? (remaining < 0 ? 'Over budget — slow down gently 💜' : 'Doing great, keep tracking!')
         : 'Add your allowance or funds in the Budget tab.';
 
-      const maxVal = Math.max(totalBudget, totalExpenses, Math.max(0, totalSavings), 1);
-      document.getElementById('home-bar-budget-lbl').textContent = formatPeso(totalBudget);
-      document.getElementById('home-bar-expenses-lbl').textContent = formatPeso(totalExpenses);
-      document.getElementById('home-bar-savings-lbl').textContent = formatPeso(totalSavings);
-      document.getElementById('home-bar-budget').style.width = `${totalBudget > 0 ? Math.max(5, (totalBudget / maxVal) * 100) : 0}%`;
-      document.getElementById('home-bar-expenses').style.width = `${totalExpenses > 0 ? Math.max(5, (totalExpenses / maxVal) * 100) : 0}%`;
-      document.getElementById('home-bar-savings').style.width = `${totalSavings > 0 ? Math.max(5, (totalSavings / maxVal) * 100) : 0}%`;
-
       const segments = [];
-      if (totalExpenses > 0) segments.push({ id: 'exp', label: 'Expenses', icon: '💸', color: '#F472B6', amount: totalExpenses });
-      if (totalSavings > 0) segments.push({ id: 'sav', label: 'Savings', icon: '🐷', color: '#9D6EEB', amount: totalSavings });
+      if (totalExpenses > 0) {
+        const catTotals = {};
+        let expCount = 0;
+        Object.values(expensesData).forEach(arr => {
+          (arr || []).forEach(e => {
+            expCount++;
+            catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0);
+          });
+        });
+        let topCatId = null;
+        let topCatAmt = 0;
+        Object.keys(catTotals).forEach(k => {
+          if (catTotals[k] > topCatAmt) { topCatAmt = catTotals[k]; topCatId = k; }
+        });
+        const topCat = CATEGORY_OPTIONS.find(c => c.id === topCatId);
+        segments.push({
+          id: 'exp',
+          label: 'Expenses',
+          icon: '💸',
+          color: '#F472B6',
+          amount: totalExpenses,
+          cloudTitle: 'Total Expenses',
+          cloudMeta: topCat ? `Top spend: ${topCat.icon} ${topCat.label} (${formatPeso(topCatAmt)})` : `${expCount} items logged`,
+          cloudTip: `${expCount} ${expCount === 1 ? 'item' : 'items'} logged so far`,
+          actionTab: 'expenses',
+          actionLabel: 'View Expenses',
+        });
+      }
+      if (totalSavings > 0) {
+        segments.push({
+          id: 'sav',
+          label: 'Savings',
+          icon: '🐷',
+          color: '#9D6EEB',
+          amount: totalSavings,
+          cloudTitle: 'Piggy Savings',
+          cloudMeta: `Saved ${formatPeso(getTotalPiggySaved())} • Deducted ${formatPeso(getTotalPiggyDeducted())}`,
+          cloudTip: totalSavings >= 2000 ? 'Chonky Piggy — so proud of you! ✨' : 'Every coin counts, keep going 💜',
+          actionTab: 'savings',
+          actionLabel: 'Open Piggy Bank',
+        });
+      }
       const unspent = Math.max(0, totalBudget - totalExpenses - Math.max(0, totalSavings));
-      if (unspent > 0) segments.push({ id: 'rem', label: 'Leftover', icon: '💰', color: '#C4B5FD', amount: unspent });
+      if (unspent > 0) {
+        const leftPct = totalBudget > 0 ? Math.round((unspent / totalBudget) * 100) : 0;
+        segments.push({
+          id: 'rem',
+          label: 'Leftover',
+          icon: '💰',
+          color: '#C4B5FD',
+          amount: unspent,
+          cloudTitle: 'Leftover Budget',
+          cloudMeta: `${leftPct}% of your budget is safely untouched`,
+          cloudTip: 'Ready to spend gently or move to Piggy Bank ✨',
+          actionTab: 'budget',
+          actionLabel: 'View Budget',
+        });
+      }
       const donutTotal = segments.reduce((s, x) => s + x.amount, 0);
+      const defaultCenterText = formatPeso(totalBudget > 0 ? totalBudget : donutTotal);
 
-      document.getElementById('home-donut-center').textContent = formatPeso(totalBudget > 0 ? totalBudget : donutTotal);
+      document.getElementById('home-donut-center').textContent = defaultCenterText;
       drawDonutChart({
         arcsGroupId: 'home-donut-arcs-group',
         iconsLayerId: 'home-donut-floating-icons',
         legendId: 'home-donut-legend',
         segments,
         total: donutTotal,
+        defaultCenterText,
       });
 
       renderHomeMonthlySummary();
@@ -1298,22 +1472,72 @@
     }
 
     // =========================================================================
+    // CUSTOM OPTION EDITOR MODAL (Budget Sources, Categories, Ride Types)
+    // =========================================================================
+    function openEditOptionModal(group, id) {
+      editOptCtx = { group, id: id || null };
+      const list = group === 'budget' ? BUDGET_SOURCES : (group === 'category' ? CATEGORY_OPTIONS : TRANSPORT_OPTIONS);
+      const existing = id ? list.find(x => x.id === id) : null;
+      const groupName = group === 'budget' ? 'Fund Source' : (group === 'category' ? 'Expense Category' : 'Ride Type');
+      document.getElementById('edit-opt-title').textContent = existing ? `Edit ${groupName}` : `Add ${groupName}`;
+      document.getElementById('edit-opt-icon').value = existing ? existing.icon : (group === 'budget' ? '💵' : (group === 'category' ? '🛍️' : '🚌'));
+      document.getElementById('edit-opt-label').value = existing ? existing.label : '';
+      document.getElementById('delete-edit-opt-btn').classList.toggle('hidden', !existing || list.length <= 1);
+
+      const emojiBar = document.getElementById('edit-opt-emoji-bar');
+      emojiBar.innerHTML = '';
+      QUICK_EMOJIS.forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-8 h-8 rounded-xl bg-lavender-50 hover:bg-lavender-100 border border-lavender-200/70 text-base transition active:scale-90';
+        b.textContent = em;
+        b.addEventListener('click', () => { document.getElementById('edit-opt-icon').value = em; });
+        emojiBar.appendChild(b);
+      });
+
+      document.getElementById('edit-option-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
     // RENDER: BUDGET
     // =========================================================================
     function renderBudget() {
+      const editBtn = document.getElementById('bud-edit-sources-btn');
+      if (editBtn) editBtn.textContent = editBudgetMode ? 'Done' : '✏️ Edit';
+
       const chipsWrap = document.getElementById('bud-source-chips');
       chipsWrap.innerHTML = '';
+      if (!BUDGET_SOURCES.some(s => s.id === selectedBudgetSource) && BUDGET_SOURCES.length) {
+        selectedBudgetSource = BUDGET_SOURCES[0].id;
+      }
       BUDGET_SOURCES.forEach(src => {
         const active = src.id === selectedBudgetSource;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = active
-          ? 'py-2 px-3 rounded-2xl border border-lavender-400 bg-lavender-100 text-lavender-900 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition'
-          : 'py-2 px-3 rounded-2xl border border-lavender-200 bg-lavender-50 text-lavender-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-lavender-100/70 transition';
-        btn.textContent = `${src.icon} ${src.label}`;
-        btn.addEventListener('click', () => { selectedBudgetSource = src.id; renderBudget(); });
+        btn.className = editBudgetMode
+          ? 'py-2 px-3 rounded-2xl border border-dashed border-lavender-400 bg-lavender-50 text-lavender-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition'
+          : (active
+            ? 'py-2 px-3 rounded-2xl border border-lavender-400 bg-lavender-100 text-lavender-900 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition'
+            : 'py-2 px-3 rounded-2xl border border-lavender-200 bg-lavender-50 text-lavender-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-lavender-100/70 transition');
+        btn.textContent = `${src.icon} ${src.label}${editBudgetMode ? ' ✏️' : ''}`;
+        btn.addEventListener('click', () => {
+          if (editBudgetMode) {
+            openEditOptionModal('budget', src.id);
+          } else {
+            selectedBudgetSource = src.id;
+            renderBudget();
+          }
+        });
         chipsWrap.appendChild(btn);
       });
+      if (editBudgetMode) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'py-2 px-3 rounded-2xl border border-dashed border-lavender-400 bg-white text-lavender-600 text-xs font-extrabold flex items-center justify-center gap-1 hover:bg-lavender-50 transition';
+        addBtn.textContent = '+ Add Fund';
+        addBtn.addEventListener('click', () => openEditOptionModal('budget', null));
+        chipsWrap.appendChild(addBtn);
+      }
 
       const totalBudget = getTotalBudget();
       const totalSpent = getTotalAllExpenses();
@@ -1352,7 +1576,7 @@
         listEl.innerHTML = '<p class="text-center text-xs font-semibold text-lavender-400 py-3">No funds added yet 💜</p>';
       } else {
         [...budgetData].reverse().forEach(item => {
-          const src = BUDGET_SOURCES.find(s => s.id === item.source) || BUDGET_SOURCES[3];
+          const src = BUDGET_SOURCES.find(s => s.id === item.source) || BUDGET_SOURCES[0] || { icon: '💰', label: 'Fund' };
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-lavender-50 border border-lavender-200/60';
           row.innerHTML = `
@@ -1396,20 +1620,6 @@
         : 'relative font-display text-3xl font-black tracking-tight mt-1';
       document.getElementById('piggy-saved-sub').textContent = formatPeso(saved);
       document.getElementById('piggy-deducted-sub').textContent = formatPeso(deducted);
-
-      const sumSD = saved + deducted;
-      const savedPct = sumSD > 0 ? Math.round((saved / sumSD) * 100) : 0;
-      const deductPct = sumSD > 0 ? 100 - savedPct : 0;
-      document.getElementById('sav-chart-saved-bar').style.width = `${savedPct}%`;
-      document.getElementById('sav-chart-deduct-bar').style.width = `${deductPct}%`;
-      document.getElementById('sav-chart-saved-lbl').textContent = formatPeso(saved);
-      document.getElementById('sav-chart-deduct-lbl').textContent = formatPeso(deducted);
-
-      const netBadge = document.getElementById('sav-net-badge');
-      netBadge.textContent = `Net: ${formatPeso(net)}`;
-      netBadge.className = net < 0
-        ? 'text-[10px] font-extrabold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full'
-        : 'text-[10px] font-extrabold text-lavender-700 bg-lavender-100 px-2.5 py-0.5 rounded-full';
 
       const ratio = visualNet <= 0 ? 0 : Math.min(1, Math.log10(visualNet + 1) / Math.log10(10001));
       const fillY = 82 - ratio * 56;
@@ -1591,39 +1801,88 @@
       document.getElementById('exp-note-input').disabled = !isToday;
       document.getElementById('exp-submit-btn').disabled = !isToday;
 
+      const editCatBtn = document.getElementById('exp-edit-cats-btn');
+      if (editCatBtn) editCatBtn.textContent = editCatMode ? 'Done' : '✏️ Edit';
       const catWrap = document.getElementById('exp-category-chips');
       catWrap.innerHTML = '';
-      const activeCats = CATEGORY_OPTIONS.filter(c => profile.categories.includes(c.id) || c.id === 'others');
+      const activeCats = editCatMode
+        ? CATEGORY_OPTIONS
+        : CATEGORY_OPTIONS.filter(c => (profile.categories && profile.categories.length ? profile.categories.includes(c.id) : true) || c.id === 'others');
+      if (!activeCats.some(c => c.id === selectedExpCategory) && activeCats.length) {
+        selectedExpCategory = activeCats[0].id;
+      }
       activeCats.forEach(cat => {
         const active = cat.id === selectedExpCategory;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = active
-          ? 'px-3 py-1.5 rounded-full bg-lavender-500 text-white text-[11px] font-extrabold shadow-sm transition'
-          : 'px-3 py-1.5 rounded-full bg-lavender-100 text-lavender-700 text-[11px] font-bold hover:bg-lavender-200 transition';
-        btn.textContent = `${cat.icon} ${cat.label}`;
-        btn.addEventListener('click', () => { selectedExpCategory = cat.id; renderExpenses(); });
+        btn.className = editCatMode
+          ? 'px-3 py-1.5 rounded-full bg-lavender-50 border border-dashed border-lavender-400 text-lavender-800 text-[11px] font-extrabold transition'
+          : (active
+            ? 'px-3 py-1.5 rounded-full bg-lavender-500 text-white text-[11px] font-extrabold shadow-sm transition'
+            : 'px-3 py-1.5 rounded-full bg-lavender-100 text-lavender-700 text-[11px] font-bold hover:bg-lavender-200 transition');
+        btn.textContent = `${cat.icon} ${cat.label}${editCatMode ? ' ✏️' : ''}`;
+        btn.addEventListener('click', () => {
+          if (editCatMode) {
+            openEditOptionModal('category', cat.id);
+          } else {
+            selectedExpCategory = cat.id;
+            renderExpenses();
+          }
+        });
         catWrap.appendChild(btn);
       });
+      if (editCatMode) {
+        const addCatBtn = document.createElement('button');
+        addCatBtn.type = 'button';
+        addCatBtn.className = 'px-3 py-1.5 rounded-full bg-white border border-dashed border-lavender-400 text-lavender-600 text-[11px] font-extrabold hover:bg-lavender-50 transition';
+        addCatBtn.textContent = '+ Add';
+        addCatBtn.addEventListener('click', () => openEditOptionModal('category', null));
+        catWrap.appendChild(addCatBtn);
+      }
 
       document.getElementById('exp-others-hint').classList.toggle('hidden', selectedExpCategory !== 'others');
       document.getElementById('exp-transport-wrap').classList.toggle('hidden', selectedExpCategory !== 'transport');
 
       if (selectedExpCategory === 'transport') {
+        const editTransBtn = document.getElementById('exp-edit-trans-btn');
+        if (editTransBtn) editTransBtn.textContent = editTransMode ? 'Done' : '✏️ Edit';
         const tWrap = document.getElementById('exp-transport-chips');
         tWrap.innerHTML = '';
-        const rides = TRANSPORT_OPTIONS.filter(t => profile.transports.includes(t.id));
-        (rides.length ? rides : TRANSPORT_OPTIONS).forEach(t => {
+        const rides = editTransMode
+          ? TRANSPORT_OPTIONS
+          : TRANSPORT_OPTIONS.filter(t => (profile.transports && profile.transports.length ? profile.transports.includes(t.id) : true));
+        const rideList = rides.length ? rides : TRANSPORT_OPTIONS;
+        if (!rideList.some(t => t.id === selectedExpTransport) && rideList.length) {
+          selectedExpTransport = rideList[0].id;
+        }
+        rideList.forEach(t => {
           const active = t.id === selectedExpTransport;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = active
-            ? 'px-2.5 py-1 rounded-full bg-lavender-200 text-lavender-900 border border-lavender-400 text-[10px] font-extrabold'
-            : 'px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-600 border border-lavender-200 text-[10px] font-bold';
-          btn.textContent = `${t.icon} ${t.label}`;
-          btn.addEventListener('click', () => { selectedExpTransport = t.id; renderExpenses(); });
+          btn.className = editTransMode
+            ? 'px-2.5 py-1 rounded-full bg-lavender-50 border border-dashed border-lavender-400 text-lavender-800 text-[10px] font-extrabold'
+            : (active
+              ? 'px-2.5 py-1 rounded-full bg-lavender-200 text-lavender-900 border border-lavender-400 text-[10px] font-extrabold'
+              : 'px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-600 border border-lavender-200 text-[10px] font-bold');
+          btn.textContent = `${t.icon} ${t.label}${editTransMode ? ' ✏️' : ''}`;
+          btn.addEventListener('click', () => {
+            if (editTransMode) {
+              openEditOptionModal('transport', t.id);
+            } else {
+              selectedExpTransport = t.id;
+              renderExpenses();
+            }
+          });
           tWrap.appendChild(btn);
         });
+        if (editTransMode) {
+          const addTransBtn = document.createElement('button');
+          addTransBtn.type = 'button';
+          addTransBtn.className = 'px-2.5 py-1 rounded-full bg-white border border-dashed border-lavender-400 text-lavender-600 text-[10px] font-extrabold hover:bg-lavender-50';
+          addTransBtn.textContent = '+ Add';
+          addTransBtn.addEventListener('click', () => openEditOptionModal('transport', null));
+          tWrap.appendChild(addTransBtn);
+        }
       }
 
       const dayEntries = expensesData[selectedExpenseDate] || [];
@@ -1634,24 +1893,13 @@
       document.getElementById('exp-day-total').textContent = formatPeso(dayTotal);
       document.getElementById('exp-month-total').textContent = formatPeso(monthTotal);
 
-      const totalBudget = getTotalBudget();
-      const allSpent = getTotalAllExpenses();
-      const remBudget = totalBudget - allSpent;
-      const pctSpent = totalBudget > 0 ? Math.min(100, Math.round((allSpent / totalBudget) * 100)) : 0;
-      document.getElementById('exp-chart-badge').textContent = totalBudget > 0 ? (remBudget < 0 ? 'Over budget' : `${pctSpent}% spent`) : 'No budget yet';
-      document.getElementById('exp-chart-bar').style.width = `${totalBudget > 0 ? pctSpent : (allSpent > 0 ? 100 : 0)}%`;
-      document.getElementById('exp-chart-spent-lbl').textContent = formatPeso(allSpent);
-      const remLbl = document.getElementById('exp-chart-rem-lbl');
-      remLbl.textContent = `Left: ${formatPeso(remBudget)}`;
-      remLbl.className = remBudget < 0 ? 'text-rose-500' : 'text-lavender-700';
-
       const listEl = document.getElementById('exp-list');
       listEl.innerHTML = '';
       if (dayEntries.length === 0) {
         listEl.innerHTML = '<p class="text-center text-xs font-semibold text-lavender-400 py-3">No expenses logged for this day 🌸</p>';
       } else {
         dayEntries.forEach(item => {
-          const cat = CATEGORY_OPTIONS.find(c => c.id === item.category) || CATEGORY_OPTIONS[5];
+          const cat = CATEGORY_OPTIONS.find(c => c.id === item.category) || CATEGORY_OPTIONS[CATEGORY_OPTIONS.length - 1] || { icon: '💸', label: 'Other' };
           const ride = item.transportType ? TRANSPORT_OPTIONS.find(t => t.id === item.transportType) : null;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-blush-50/70 border border-blush-200/60';
@@ -1703,13 +1951,14 @@
     }
 
     // =========================================================================
-    // SETUP / PROFILE MODAL
+    // SETUP / PROFILE MODAL (Unselected defaults for new users)
     // =========================================================================
     function openSetupModal(allowClose) {
-      draftCurrency = profile.currency || 'PHP';
-      draftLanguage = profile.language || 'Taglish';
-      draftTransports = [...(profile.transports || ['jeepney'])];
-      draftCategories = [...(profile.categories || ['food', 'groceries', 'shopping', 'online', 'transport', 'others'])];
+      const isNewUser = !profile.name;
+      draftCurrency = isNewUser ? '' : (profile.currency || '');
+      draftLanguage = isNewUser ? '' : (profile.language || '');
+      draftTransports = isNewUser ? [] : [...(profile.transports || [])];
+      draftCategories = isNewUser ? [] : [...(profile.categories || [])];
       document.getElementById('setup-name').value = profile.name || '';
       document.getElementById('close-setup-btn').classList.toggle('hidden', !allowClose);
       renderSetupSelectors();
@@ -1807,7 +2056,7 @@
     }
 
     // =========================================================================
-    // INIT & EVENT LISTENERS
+    // PWA APP ICON GENERATOR
     // =========================================================================
     function setupAppIcons() {
       try {
@@ -1818,92 +2067,41 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Purple gradient background matching app theme
         const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#B892F8');
         grad.addColorStop(1, '#8452D6');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
 
-        // Draw cute vector piggy face (works reliably on iOS Safari & Android)
         const cx = size / 2;
         const cy = size / 2 + 6;
-
-        // Ears
         ctx.fillStyle = '#F7A8C8';
-        ctx.beginPath();
-        ctx.ellipse(cx - 42, cy - 38, 19, 25, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(cx + 42, cy - 38, 19, 25, 0.45, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Inner ears
+        ctx.beginPath(); ctx.ellipse(cx - 42, cy - 38, 19, 25, -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 42, cy - 38, 19, 25, 0.45, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#F071A4';
-        ctx.beginPath();
-        ctx.ellipse(cx - 41, cy - 36, 9, 13, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(cx + 41, cy - 36, 9, 13, 0.45, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Head
+        ctx.beginPath(); ctx.ellipse(cx - 41, cy - 36, 9, 13, -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 41, cy - 36, 9, 13, 0.45, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFC2DC';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 56, 48, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rosy cheeks
+        ctx.beginPath(); ctx.ellipse(cx, cy, 56, 48, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
-        ctx.beginPath();
-        ctx.ellipse(cx - 33, cy + 12, 11, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(cx + 33, cy + 12, 11, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eyes
+        ctx.beginPath(); ctx.ellipse(cx - 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 33, cy + 12, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#2D1A4A';
-        ctx.beginPath();
-        ctx.arc(cx - 22, cy - 10, 7.5, 0, Math.PI * 2);
-        ctx.arc(cx + 22, cy - 10, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eye sparkles
+        ctx.beginPath(); ctx.arc(cx - 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 10, 7.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(cx - 24.5, cy - 12.5, 2.8, 0, Math.PI * 2);
-        ctx.arc(cx + 19.5, cy - 12.5, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Snout
+        ctx.beginPath(); ctx.arc(cx - 24.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.arc(cx + 19.5, cy - 12.5, 2.8, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FF94C2';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 11, 22, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Nostrils
+        ctx.beginPath(); ctx.ellipse(cx, cy + 11, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#4A2575';
-        ctx.beginPath();
-        ctx.ellipse(cx - 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(cx + 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Smile
-        ctx.strokeStyle = '#4A2575';
-        ctx.lineWidth = 3.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(cx, cy + 20, 14, 0.25 * Math.PI, 0.75 * Math.PI);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx - 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 7.5, cy + 11, 4.2, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#4A2575'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(cx, cy + 20, 14, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
 
         const pngUrl = canvas.toDataURL('image/png');
         const appleIcon = document.getElementById('apple-touch-icon-link');
         if (appleIcon) appleIcon.setAttribute('href', pngUrl);
 
-        // Also attach inline PWA manifest for Android/Chrome
         const manifest = {
           name: 'Financial Tracker',
           short_name: 'Financial Tracker',
@@ -1922,6 +2120,9 @@
       }
     }
 
+    // =========================================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================================
     window.onload = function () {
       setupAppIcons();
       loadAll();
@@ -1930,10 +2131,176 @@
       homeSummaryMonth = currentMonth;
       selectedModalDate = todayKey;
       selectedExpenseDate = todayKey;
-      savGraphAnchorDate = todayKey;
-      expGraphAnchorDate = todayKey;
 
       renderAll();
+
+      // Cloud sync helpers
+      function showAuthPage(allowClose) {
+        document.getElementById('setup-modal').classList.add('hidden');
+        document.getElementById('close-auth-btn').classList.toggle('hidden', !allowClose);
+        document.getElementById('auth-page').classList.remove('hidden');
+      }
+
+      function hideAuthPage() {
+        document.getElementById('auth-page').classList.add('hidden');
+      }
+
+      function updateCloudUI() {
+        const title = document.getElementById('cloud-status-title');
+        const sub = document.getElementById('cloud-status-sub');
+        const signInBtn = document.getElementById('open-auth-btn');
+        const actions = document.getElementById('cloud-signedin-actions');
+        if (!title || !sub || !signInBtn || !actions) return;
+        if (currentUser) {
+          title.textContent = currentUser.email || 'Signed in';
+          sub.textContent = '☁️ Cloud sync active';
+          signInBtn.classList.add('hidden');
+          actions.classList.remove('hidden');
+          actions.classList.add('grid');
+        } else {
+          title.textContent = 'Not signed in';
+          sub.textContent = 'Sign in to sync across Android & iPhone';
+          signInBtn.classList.remove('hidden');
+          actions.classList.add('hidden');
+          actions.classList.remove('grid');
+        }
+      }
+
+      async function pushProfileToCloud() {
+        if (!sb || !currentUser) return;
+        try {
+          await sb.from('profiles').upsert({
+            id: currentUser.id,
+            name: profile.name || '',
+            currency: profile.currency || 'PHP',
+            language: profile.language || 'Taglish',
+            transports: profile.transports || [],
+            categories: profile.categories || [],
+            reminder_settings: {
+              ...reminderSettings,
+              _customOptions: {
+                budgetSources: BUDGET_SOURCES,
+                transportOptions: TRANSPORT_OPTIONS,
+                categoryOptions: CATEGORY_OPTIONS,
+              },
+            },
+            updated_at: new Date().toISOString(),
+          });
+        } catch (err) { console.warn('Cloud profile sync skipped', err); }
+      }
+
+      async function pushBudgetToCloud(item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('budgets').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            source: item.source,
+            amount: item.amount,
+            note: item.note || '',
+            date_key: item.dateKey,
+          });
+        } catch (err) { console.warn('Cloud budget sync skipped', err); }
+      }
+
+      async function pushSavingToCloud(dateKey, item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('savings').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            date_key: dateKey,
+            type: item.type,
+            amount: item.amount,
+            note: item.note || '',
+          });
+        } catch (err) { console.warn('Cloud saving sync skipped', err); }
+      }
+
+      async function pushExpenseToCloud(dateKey, item) {
+        if (!sb || !currentUser || !item) return;
+        try {
+          await sb.from('expenses').upsert({
+            id: item.id,
+            user_id: currentUser.id,
+            date_key: dateKey,
+            category: item.category,
+            transport_type: item.transportType || null,
+            amount: item.amount,
+            note: item.note || '',
+          });
+        } catch (err) { console.warn('Cloud expense sync skipped', err); }
+      }
+
+      async function syncAllWithCloud() {
+        if (!sb || !currentUser) return;
+        try {
+          // Pull first so returning users on a new device don't overwrite cloud profile
+          const [pRes, bRes, sRes, eRes] = await Promise.all([
+            sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle(),
+            sb.from('budgets').select('*').eq('user_id', currentUser.id),
+            sb.from('savings').select('*').eq('user_id', currentUser.id),
+            sb.from('expenses').select('*').eq('user_id', currentUser.id),
+          ]);
+
+          if (pRes.data && pRes.data.name) {
+            profile = {
+              name: pRes.data.name,
+              currency: pRes.data.currency || 'PHP',
+              language: pRes.data.language || 'Taglish',
+              transports: pRes.data.transports || [],
+              categories: pRes.data.categories || [],
+            };
+            if (pRes.data.reminder_settings) {
+              const { _customOptions, ...cleanReminders } = pRes.data.reminder_settings;
+              reminderSettings = { ...reminderSettings, ...cleanReminders };
+              if (_customOptions && typeof _customOptions === 'object') {
+                if (Array.isArray(_customOptions.budgetSources) && _customOptions.budgetSources.length) BUDGET_SOURCES = _customOptions.budgetSources;
+                if (Array.isArray(_customOptions.transportOptions) && _customOptions.transportOptions.length) TRANSPORT_OPTIONS = _customOptions.transportOptions;
+                if (Array.isArray(_customOptions.categoryOptions) && _customOptions.categoryOptions.length) CATEGORY_OPTIONS = _customOptions.categoryOptions;
+              }
+            }
+          } else if (profile.name) {
+            await pushProfileToCloud();
+          }
+
+          if (Array.isArray(bRes.data) && bRes.data.length) {
+            budgetData = bRes.data.map(r => ({ id: r.id, source: r.source, amount: Number(r.amount), note: r.note, dateKey: r.date_key }));
+          }
+          if (Array.isArray(sRes.data) && sRes.data.length) {
+            const grouped = {};
+            sRes.data.forEach(r => {
+              if (!grouped[r.date_key]) grouped[r.date_key] = [];
+              grouped[r.date_key].push({ id: r.id, type: r.type, amount: Number(r.amount), note: r.note });
+            });
+            savingsData = grouped;
+          }
+          if (Array.isArray(eRes.data) && eRes.data.length) {
+            const grouped = {};
+            eRes.data.forEach(r => {
+              if (!grouped[r.date_key]) grouped[r.date_key] = [];
+              grouped[r.date_key].push({ id: r.id, category: r.category, transportType: r.transport_type, amount: Number(r.amount), note: r.note });
+            });
+            expensesData = grouped;
+          }
+
+          for (const b of budgetData) await pushBudgetToCloud(b);
+          for (const dk of Object.keys(savingsData)) {
+            for (const s of (savingsData[dk] || [])) await pushSavingToCloud(dk, s);
+          }
+          for (const dk of Object.keys(expensesData)) {
+            for (const e of (expensesData[dk] || [])) await pushExpenseToCloud(dk, e);
+          }
+
+          saveAll();
+          renderAll();
+          updateNotifStatusUI();
+          showToast('Synced with cloud ☁️✨');
+        } catch (err) {
+          console.warn('Cloud sync error', err);
+          showToast('Cloud sync failed — saved locally');
+        }
+      }
 
       // Bottom nav
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1946,16 +2313,10 @@
 
       // Home Monthly Summary arrows
       document.getElementById('home-ms-prev').addEventListener('click', () => {
-        if (homeSummaryMonth > 0) {
-          homeSummaryMonth--;
-          renderHomeMonthlySummary();
-        }
+        if (homeSummaryMonth > 0) { homeSummaryMonth--; renderHomeMonthlySummary(); }
       });
       document.getElementById('home-ms-next').addEventListener('click', () => {
-        if (homeSummaryMonth < 11) {
-          homeSummaryMonth++;
-          renderHomeMonthlySummary();
-        }
+        if (homeSummaryMonth < 11) { homeSummaryMonth++; renderHomeMonthlySummary(); }
       });
 
       // Profile / Setup
@@ -1965,15 +2326,69 @@
         e.preventDefault();
         const name = document.getElementById('setup-name').value.trim();
         if (!name) { showToast('Please enter your name'); return; }
+        if (!draftCurrency) { showToast('Please select a currency'); return; }
+        if (!draftLanguage) { showToast('Please select a language vibe'); return; }
+        if (!draftCategories.length) { showToast('Please select at least 1 category'); return; }
         profile.name = name;
         profile.currency = draftCurrency;
         profile.language = draftLanguage;
-        profile.transports = draftTransports.length ? draftTransports : ['jeepney'];
-        profile.categories = draftCategories.length ? draftCategories : ['food', 'others'];
+        profile.transports = [...draftTransports];
+        profile.categories = [...draftCategories];
         saveAll();
+        pushProfileToCloud();
         document.getElementById('setup-modal').classList.add('hidden');
         renderAll();
         showToast(`Welcome, ${name}! 💜`);
+      });
+
+      // Editable Option Buttons (Budget Sources, Expense Categories, Ride Types)
+      document.getElementById('bud-edit-sources-btn').addEventListener('click', () => { editBudgetMode = !editBudgetMode; renderBudget(); });
+      document.getElementById('exp-edit-cats-btn').addEventListener('click', () => { editCatMode = !editCatMode; renderExpenses(); });
+      document.getElementById('exp-edit-trans-btn').addEventListener('click', () => { editTransMode = !editTransMode; renderExpenses(); });
+      document.getElementById('close-edit-opt-btn').addEventListener('click', () => document.getElementById('edit-option-modal').classList.add('hidden'));
+      document.getElementById('edit-opt-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const icon = document.getElementById('edit-opt-icon').value.trim() || '✨';
+        const label = document.getElementById('edit-opt-label').value.trim();
+        if (!label) { showToast('Please enter a name'); return; }
+        const { group, id } = editOptCtx;
+        const list = group === 'budget' ? BUDGET_SOURCES : (group === 'category' ? CATEGORY_OPTIONS : TRANSPORT_OPTIONS);
+        if (id) {
+          const item = list.find(x => x.id === id);
+          if (item) { item.icon = icon; item.label = label; }
+        } else {
+          const newId = `${group}_${Date.now()}`;
+          const palette = ['#9D6EEB', '#F472B6', '#A78BFA', '#E7619D', '#818CF8', '#C084FC'];
+          list.push({ id: newId, label, icon, color: palette[list.length % palette.length] });
+          if (group === 'category' && !profile.categories.includes(newId)) profile.categories.push(newId);
+          if (group === 'transport' && !profile.transports.includes(newId)) profile.transports.push(newId);
+        }
+        saveAll();
+        pushProfileToCloud();
+        document.getElementById('edit-option-modal').classList.add('hidden');
+        renderAll();
+        showToast(id ? `Updated ${icon} ${label}` : `Added ${icon} ${label}`);
+      });
+      document.getElementById('delete-edit-opt-btn').addEventListener('click', () => {
+        const { group, id } = editOptCtx;
+        if (!id) return;
+        if (group === 'budget' && BUDGET_SOURCES.length > 1) {
+          BUDGET_SOURCES = BUDGET_SOURCES.filter(x => x.id !== id);
+          if (selectedBudgetSource === id) selectedBudgetSource = BUDGET_SOURCES[0].id;
+        } else if (group === 'category' && CATEGORY_OPTIONS.length > 1) {
+          CATEGORY_OPTIONS = CATEGORY_OPTIONS.filter(x => x.id !== id);
+          profile.categories = profile.categories.filter(x => x !== id);
+          if (selectedExpCategory === id) selectedExpCategory = CATEGORY_OPTIONS[0].id;
+        } else if (group === 'transport' && TRANSPORT_OPTIONS.length > 1) {
+          TRANSPORT_OPTIONS = TRANSPORT_OPTIONS.filter(x => x.id !== id);
+          profile.transports = profile.transports.filter(x => x !== id);
+          if (selectedExpTransport === id) selectedExpTransport = TRANSPORT_OPTIONS[0].id;
+        }
+        saveAll();
+        pushProfileToCloud();
+        document.getElementById('edit-option-modal').classList.add('hidden');
+        renderAll();
+        showToast('Option removed');
       });
 
       // Notification reminder controls
@@ -1983,6 +2398,7 @@
           try { await Notification.requestPermission(); } catch (err) {}
         }
         saveAll();
+        pushProfileToCloud();
         updateNotifStatusUI();
         showToast(reminderSettings.enabled ? 'Daily reminder turned on 🔔' : 'Daily reminder turned off');
       });
@@ -1990,6 +2406,7 @@
         reminderSettings.time = e.target.value || '20:00';
         reminderSettings.lastNotifiedDate = '';
         saveAll();
+        pushProfileToCloud();
         updateNotifStatusUI();
       });
       document.getElementById('notif-test-btn').addEventListener('click', async () => {
@@ -2011,15 +2428,16 @@
         const amt = Math.round(parseFloat(document.getElementById('bud-amount-input').value) * 100) / 100;
         const note = document.getElementById('bud-note-input').value.trim();
         if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
-        budgetData.push({
+        const newBudget = {
           id: `b_${Date.now()}`,
           source: selectedBudgetSource,
           amount: amt,
           note,
           dateKey: getTodayKey(),
-        });
+        };
+        budgetData.push(newBudget);
         saveAll();
-        pushBudgetToCloud(budgetData[budgetData.length - 1]);
+        pushBudgetToCloud(newBudget);
         document.getElementById('bud-amount-input').value = '';
         document.getElementById('bud-note-input').value = '';
         renderAll();
@@ -2096,159 +2514,7 @@
         showToast(`Logged ${formatPeso(amt)} 💸`);
       });
 
-      // Open welcome setup only on first visit (when not on the auth page)
-      const offlineAllowed = localStorage.getItem('wsave_offline_ok') === '1';
-
-      // =====================================================================
-      // SUPABASE CLOUD SYNC HELPERS & AUTH PAGE LISTENERS
-      // =====================================================================
-      function showAuthPage(allowClose) {
-        document.getElementById('setup-modal').classList.add('hidden');
-        document.getElementById('close-auth-btn').classList.toggle('hidden', !allowClose);
-        document.getElementById('auth-page').classList.remove('hidden');
-      }
-
-      function hideAuthPage() {
-        document.getElementById('auth-page').classList.add('hidden');
-      }
-
-      function updateCloudUI() {
-        const title = document.getElementById('cloud-status-title');
-        const sub = document.getElementById('cloud-status-sub');
-        const signInBtn = document.getElementById('open-auth-btn');
-        const actions = document.getElementById('cloud-signedin-actions');
-        if (!title || !sub || !signInBtn || !actions) return;
-        if (currentUser) {
-          title.textContent = currentUser.email || 'Signed in';
-          sub.textContent = '☁️ Cloud sync active';
-          signInBtn.classList.add('hidden');
-          actions.classList.remove('hidden');
-        } else {
-          title.textContent = 'Not signed in';
-          sub.textContent = 'Sign in to sync across Android & iPhone';
-          signInBtn.classList.remove('hidden');
-          actions.classList.add('hidden');
-        }
-      }
-
-      async function pushProfileToCloud() {
-        if (!sb || !currentUser) return;
-        try {
-          await sb.from('profiles').upsert({
-            id: currentUser.id,
-            name: profile.name || '',
-            currency: profile.currency || 'PHP',
-            language: profile.language || 'Taglish',
-            transports: profile.transports || ['jeepney'],
-            categories: profile.categories || ['food', 'others'],
-            reminder_settings: reminderSettings,
-            updated_at: new Date().toISOString(),
-          });
-        } catch (err) { console.warn('Cloud profile sync skipped', err); }
-      }
-
-      async function pushBudgetToCloud(item) {
-        if (!sb || !currentUser || !item) return;
-        try {
-          await sb.from('budgets').upsert({
-            id: item.id,
-            user_id: currentUser.id,
-            source: item.source,
-            amount: item.amount,
-            note: item.note || '',
-            date_key: item.dateKey,
-          });
-        } catch (err) { console.warn('Cloud budget sync skipped', err); }
-      }
-
-      async function pushSavingToCloud(dateKey, item) {
-        if (!sb || !currentUser || !item) return;
-        try {
-          await sb.from('savings').upsert({
-            id: item.id,
-            user_id: currentUser.id,
-            date_key: dateKey,
-            type: item.type,
-            amount: item.amount,
-            note: item.note || '',
-          });
-        } catch (err) { console.warn('Cloud saving sync skipped', err); }
-      }
-
-      async function pushExpenseToCloud(dateKey, item) {
-        if (!sb || !currentUser || !item) return;
-        try {
-          await sb.from('expenses').upsert({
-            id: item.id,
-            user_id: currentUser.id,
-            date_key: dateKey,
-            category: item.category,
-            transport_type: item.transportType || null,
-            amount: item.amount,
-            note: item.note || '',
-          });
-        } catch (err) { console.warn('Cloud expense sync skipped', err); }
-      }
-
-      async function syncAllWithCloud() {
-        if (!sb || !currentUser) return;
-        try {
-          await pushProfileToCloud();
-          for (const b of budgetData) await pushBudgetToCloud(b);
-          for (const dk of Object.keys(savingsData)) {
-            for (const s of (savingsData[dk] || [])) await pushSavingToCloud(dk, s);
-          }
-          for (const dk of Object.keys(expensesData)) {
-            for (const e of (expensesData[dk] || [])) await pushExpenseToCloud(dk, e);
-          }
-
-          const [pRes, bRes, sRes, eRes] = await Promise.all([
-            sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle(),
-            sb.from('budgets').select('*').eq('user_id', currentUser.id),
-            sb.from('savings').select('*').eq('user_id', currentUser.id),
-            sb.from('expenses').select('*').eq('user_id', currentUser.id),
-          ]);
-
-          if (pRes.data && pRes.data.name) {
-            profile = {
-              name: pRes.data.name,
-              currency: pRes.data.currency || 'PHP',
-              language: pRes.data.language || 'Taglish',
-              transports: pRes.data.transports || ['jeepney'],
-              categories: pRes.data.categories || ['food', 'others'],
-            };
-            if (pRes.data.reminder_settings) reminderSettings = { ...reminderSettings, ...pRes.data.reminder_settings };
-          }
-          if (Array.isArray(bRes.data) && bRes.data.length) {
-            budgetData = bRes.data.map(r => ({ id: r.id, source: r.source, amount: Number(r.amount), note: r.note, dateKey: r.date_key }));
-          }
-          if (Array.isArray(sRes.data) && sRes.data.length) {
-            const grouped = {};
-            sRes.data.forEach(r => {
-              if (!grouped[r.date_key]) grouped[r.date_key] = [];
-              grouped[r.date_key].push({ id: r.id, type: r.type, amount: Number(r.amount), note: r.note });
-            });
-            savingsData = grouped;
-          }
-          if (Array.isArray(eRes.data) && eRes.data.length) {
-            const grouped = {};
-            eRes.data.forEach(r => {
-              if (!grouped[r.date_key]) grouped[r.date_key] = [];
-              grouped[r.date_key].push({ id: r.id, category: r.category, transportType: r.transport_type, amount: Number(r.amount), note: r.note });
-            });
-            expensesData = grouped;
-          }
-
-          saveAll();
-          renderAll();
-          updateNotifStatusUI();
-          showToast('Synced with cloud ☁️✨');
-        } catch (err) {
-          console.warn('Cloud sync error', err);
-          showToast('Cloud sync failed — saved locally');
-        }
-      }
-
+      // Auth mode & form listeners
       function setAuthMode(mode) {
         authMode = mode;
         const inBtn = document.getElementById('auth-tab-signin');
@@ -2269,8 +2535,7 @@
         }
       }
 
-      const openAuthBtn = document.getElementById('open-auth-btn');
-      if (openAuthBtn) openAuthBtn.addEventListener('click', () => showAuthPage(true));
+      document.getElementById('open-auth-btn').addEventListener('click', () => showAuthPage(true));
       document.getElementById('close-auth-btn').addEventListener('click', () => hideAuthPage());
       document.getElementById('auth-continue-offline').addEventListener('click', () => {
         localStorage.setItem('wsave_offline_ok', '1');
@@ -2314,7 +2579,6 @@
             });
             if (error) { fb.textContent = error.message; return; }
 
-            // Supabase returns a user with an empty identities array when email already exists
             const alreadyExists = !data.user || (Array.isArray(data.user.identities) && data.user.identities.length === 0);
             if (alreadyExists) {
               fb.textContent = 'An account with this email already exists. Switch to Login to sign in!';
@@ -2347,18 +2611,19 @@
         showAuthPage(true);
       });
 
+      const offlineAllowed = localStorage.getItem('wsave_offline_ok') === '1';
       if (sb) {
-        sb.auth.onAuthStateChange((_event, session) => {
+        let initialCheckDone = false;
+        sb.auth.onAuthStateChange(async (_event, session) => {
           currentUser = session && session.user ? session.user : null;
           updateCloudUI();
-          if (currentUser) {
+          if (currentUser && initialCheckDone) {
             hideAuthPage();
-            syncAllWithCloud();
+            await syncAllWithCloud();
             if (!profile.name) openSetupModal(false);
           }
         });
 
-        // Detect email confirmation callback (#access_token=... or ?type=signup / ?code=)
         const hash = window.location.hash || '';
         const search = window.location.search || '';
         const isConfirmCallback =
@@ -2368,12 +2633,12 @@
           search.includes('code=');
 
         if (isConfirmCallback) {
-          // Clean URL hash/query so auth tokens don't stay in the address bar
           const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
           const queryParams = new URLSearchParams(search);
           const confirmedEmail = hashParams.get('email') || queryParams.get('email') || '';
           window.history.replaceState(null, '', window.location.pathname);
           sb.auth.signOut().finally(() => {
+            initialCheckDone = true;
             currentUser = null;
             localStorage.removeItem('wsave_offline_ok');
             updateCloudUI();
@@ -2386,18 +2651,19 @@
             showAuthPage(false);
           });
         } else {
-          sb.auth.getSession().then(({ data }) => {
+          sb.auth.getSession().then(async ({ data }) => {
             currentUser = data && data.session ? data.session.user : null;
             updateCloudUI();
             if (currentUser) {
               hideAuthPage();
-              syncAllWithCloud();
+              await syncAllWithCloud();
               if (!profile.name) openSetupModal(false);
             } else if (!offlineAllowed) {
               showAuthPage(false);
             } else if (!profile.name) {
               openSetupModal(false);
             }
+            initialCheckDone = true;
           });
         }
       } else if (!profile.name) {
