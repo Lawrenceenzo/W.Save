@@ -791,8 +791,8 @@
         <!-- Supabase Cloud Sync -->
         <div class="bg-white rounded-2xl p-3.5 border border-lavender-200/70 space-y-2.5">
           <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Cloud Sync (Supabase)</p>
-            <p id="cloud-status-title" class="text-xs font-extrabold text-lavender-900 mt-0.5 truncate">Not signed in (Local mode)</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-lavender-500">Cloud Sync</p>
+            <p id="cloud-status-title" class="text-xs font-extrabold text-lavender-900 mt-0.5 truncate">Not signed in</p>
             <p id="cloud-status-sub" class="text-[10px] font-bold text-lavender-500">Sign in to sync across Android & iPhone</p>
           </div>
           <button id="open-auth-btn" type="button"
@@ -1906,7 +1906,53 @@
     // =========================================================================
     // INIT & EVENT LISTENERS
     // =========================================================================
+    function setupAppIcons() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Purple rounded background matching app theme
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#B892F8');
+        grad.addColorStop(1, '#8452D6');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Draw piggy emoji centered
+        ctx.font = '106px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐷', size / 2, size / 2 + 6);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('apple-touch-icon-link');
+        if (appleIcon) appleIcon.setAttribute('href', pngUrl);
+
+        // Also attach inline PWA manifest for Android/Chrome
+        const manifest = {
+          name: 'Financial Tracker',
+          short_name: 'Financial Tracker',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FAF7FF',
+          theme_color: '#9D6EEB',
+          icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }],
+        };
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          manifestLink.setAttribute('href', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)));
+        }
+      } catch (err) {
+        console.warn('App icon setup skipped', err);
+      }
+    }
+
     window.onload = function () {
+      setupAppIcons();
       loadAll();
       const todayKey = getTodayKey();
       currentMonth = Number(todayKey.slice(5, 7)) - 1;
@@ -2127,7 +2173,7 @@
           signInBtn.classList.add('hidden');
           actions.classList.remove('hidden');
         } else {
-          title.textContent = 'Not signed in (Local mode)';
+          title.textContent = 'Not signed in';
           sub.textContent = 'Sign in to sync across Android & iPhone';
           signInBtn.classList.remove('hidden');
           actions.classList.add('hidden');
